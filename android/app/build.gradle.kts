@@ -5,6 +5,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firebase config for Google sign-in. Download it from the Firebase console
+// (Project settings → Your apps → Android, package com.inkleafs). Without it
+// the app still builds and runs, just without sign-in.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+} else {
+    logger.warn("android/app/google-services.json not found: Google sign-in is disabled in this build.")
+}
+
 // Release signing: android/key.properties (git-ignored), see key.properties.example.
 val keystoreProperties = Properties().apply {
     val file = rootProject.file("key.properties")
@@ -26,7 +35,8 @@ android {
 
     defaultConfig {
         applicationId = "com.inkleafs"
-        minSdk = flutter.minSdkVersion
+        // Firebase needs Android 7.0 (API 24) or newer.
+        minSdk = maxOf(flutter.minSdkVersion, 24)
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

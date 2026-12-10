@@ -9,11 +9,14 @@ import '../../../../core/widgets/ink_sheet.dart';
 import '../../../folders/domain/entities/folder_tree.dart';
 import '../../../folders/presentation/cubit/folders_cubit.dart';
 import '../../../security/presentation/widgets/lock_gate.dart';
+import '../../../sticky/presentation/cubit/sticky_board_cubit.dart';
+import '../../../sticky/presentation/pages/sticky_board_page.dart';
 import '../../domain/entities/note.dart';
 import '../cubit/notes_cubit.dart';
 import '../pages/note_editor_page.dart';
 import 'note_card.dart';
 import 'note_sheets.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Opens a note, asking for the PIN first if it is locked.
 Future<void> openNote(BuildContext context, Note note, {required bool locked}) async {
@@ -25,8 +28,10 @@ Future<void> openNote(BuildContext context, Note note, {required bool locked}) a
 /// Long-press sheet: colour, pin, move, share, trash.
 Future<void> showNoteActions(BuildContext context, Note note, {required bool locked}) {
   final notes = context.read<NotesCubit>();
+  final board = context.read<StickyBoardCubit>();
+  final onBoard = board.state.contains(note.id);
   final brightness = Theme.of(context).brightness;
-  final title = note.title.trim().isEmpty ? 'Untitled note' : note.title.trim();
+  final title = note.title.trim().isEmpty ? context.l10n.untitledNote : note.title.trim();
 
   return showInkSheet<void>(
     context: context,
@@ -40,7 +45,7 @@ Future<void> showNoteActions(BuildContext context, Note note, {required bool loc
             size: 30,
             spacing: 8,
             colors: [for (var i = 0; i < AppPalette.noteColors.length; i++) AppPalette.noteColor(i, brightness)],
-            labels: [for (final c in AppPalette.noteColors) c.name],
+            labels: [for (var i = 0; i < AppPalette.noteColors.length; i++) context.l10n.noteColorName(i)],
             selected: note.colorIndex,
             onSelected: (i) {
               Navigator.pop(ctx);
@@ -49,16 +54,28 @@ Future<void> showNoteActions(BuildContext context, Note note, {required bool loc
           ),
         ),
         SheetAction(
-          icon: note.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
-          label: note.isPinned ? 'Unpin' : 'Pin to top',
+          icon: const AppIcon(AppIcons.pin),
+          label: note.isPinned ? context.l10n.unpin : context.l10n.pinToTop,
           onTap: () {
             Navigator.pop(ctx);
             notes.update(note.copyWith(isPinned: !note.isPinned));
           },
         ),
         SheetAction(
-          icon: Icons.drive_file_move_outline,
-          label: 'Move to folder',
+          icon: const Icon(Icons.sticky_note_2_outlined),
+          label: onBoard ? context.l10n.removeFromStickyBoard : context.l10n.addToStickyBoard,
+          onTap: () {
+            Navigator.pop(ctx);
+            board.toggle(note.id);
+            if (!onBoard) {
+              showSnack(context, context.l10n.addedToStickyBoard,
+                  actionLabel: context.l10n.view, onAction: () => StickyBoardPage.open(context));
+            }
+          },
+        ),
+        SheetAction(
+          icon: const AppIcon(AppIcons.moveToFolder),
+          label: context.l10n.moveToFolder,
           onTap: () async {
             Navigator.pop(ctx);
             final choice = await showFolderPicker(context, current: note.folderId);
@@ -68,26 +85,26 @@ Future<void> showNoteActions(BuildContext context, Note note, {required bool loc
         // Locked notes can't be shared without unlocking them first.
         if (!locked)
           SheetAction(
-            icon: Icons.ios_share_rounded,
-            label: 'Share',
+            icon: const Icon(Icons.ios_share_rounded),
+            label: context.l10n.share,
             onTap: () {
               Navigator.pop(ctx);
               final text = [note.title.trim(), note.previewText.trim()].where((s) => s.isNotEmpty).join('\n\n');
               if (text.isEmpty) {
-                showSnack(context, 'Nothing to share yet');
+                showSnack(context, context.l10n.nothingToShare);
                 return;
               }
               SharePlus.instance.share(ShareParams(text: text, subject: note.title.trim()));
             },
           ),
         SheetAction(
-          icon: Icons.delete_outline_rounded,
-          label: 'Move to trash',
+          icon: const AppIcon(AppIcons.trash),
+          label: context.l10n.moveToTrash,
           destructive: true,
           onTap: () {
             Navigator.pop(ctx);
             notes.trash(note);
-            showSnack(context, 'Moved to trash', actionLabel: 'Undo', onAction: () => notes.restore(note));
+            showSnack(context, context.l10n.movedToTrash, actionLabel: context.l10n.undo, onAction: () => notes.restore(note));
           },
         ),
       ],

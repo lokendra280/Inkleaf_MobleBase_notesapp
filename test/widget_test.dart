@@ -38,7 +38,7 @@ class _FakeReminders implements ReminderScheduler {
   final scheduled = <String>{};
 
   @override
-  Future<void> schedule({required String noteId, required String title, required String body, required DateTime at}) async =>
+  Future<void> schedule({required String noteId, required String title, required String body, required DateTime at, bool isLocked = false}) async =>
       scheduled.add(noteId);
   @override
   Future<void> cancel(String noteId) async => scheduled.remove(noteId);

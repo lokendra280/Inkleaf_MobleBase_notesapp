@@ -8,6 +8,7 @@ import '../../../../core/widgets/ink_sheet.dart';
 import '../../domain/entities/note.dart';
 import '../cubit/notes_cubit.dart';
 import '../widgets/note_card.dart';
+import '../../../../l10n/l10n.dart';
 
 class TrashPage extends StatelessWidget {
   const TrashPage({super.key});
@@ -16,14 +17,14 @@ class TrashPage extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Empty trash?'),
-        content: const Text('All notes in the trash and their attachments will be deleted for good.'),
+        title: Text(context.l10n.emptyTrashTitle),
+        content: Text(context.l10n.emptyTrashMessage),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: ctx.ink.danger, foregroundColor: ctx.ink.paper),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Empty'),
+            child: Text(context.l10n.emptyAction),
           ),
         ],
       ),
@@ -35,21 +36,21 @@ class TrashPage extends StatelessWidget {
     final cubit = context.read<NotesCubit>();
     showInkSheet<void>(
       context: context,
-      title: note.title.trim().isEmpty ? 'Untitled note' : note.title.trim(),
+      title: note.title.trim().isEmpty ? context.l10n.untitledNote : note.title.trim(),
       builder: (ctx) => Column(
         children: [
           SheetAction(
-            icon: Icons.restore_rounded,
-            label: 'Restore',
+            icon: const Icon(Icons.restore_rounded),
+            label: context.l10n.restore,
             onTap: () {
               Navigator.pop(ctx);
               cubit.restore(note);
-              showSnack(context, 'Note restored');
+              showSnack(context, context.l10n.noteRestored);
             },
           ),
           SheetAction(
-            icon: Icons.delete_forever_outlined,
-            label: 'Delete forever',
+            icon: const Icon(Icons.delete_forever_outlined),
+            label: context.l10n.deleteForever,
             destructive: true,
             onTap: () {
               Navigator.pop(ctx);
@@ -67,21 +68,21 @@ class TrashPage extends StatelessWidget {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           leading: const InkBackButton(),
-          title: Text('Trash', style: AppTheme.serif(size: 20, color: context.ink.ink)),
+          title: Text(context.l10n.trash, style: AppTheme.serif(size: 20, color: context.ink.ink)),
           actions: [
             if (state.trashed.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
-                child: TextButton(onPressed: () => _confirmEmpty(context), child: const Text('Empty trash')),
+                child: TextButton(onPressed: () => _confirmEmpty(context), child: Text(context.l10n.emptyTrash)),
               ),
           ],
         ),
         body: state.trashed.isEmpty
-            ? const Center(
+            ? Center(
                 child: EmptyState(
-                icon: Icons.delete_outline_rounded,
-                title: 'Trash is empty',
-                message: 'Notes you delete land here so you can restore them.',
+                icon: const AppIcon(AppIcons.trash),
+                title: context.l10n.trashEmptyTitle,
+                message: context.l10n.trashEmptyMessage,
                 ),
               )
             : ListView.separated(

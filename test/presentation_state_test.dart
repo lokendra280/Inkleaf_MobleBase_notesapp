@@ -1,17 +1,36 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:inkleaf/core/services/file_storage.dart';
 import 'package:inkleaf/features/calendar/presentation/cubit/calendar_cubit.dart';
+import 'package:inkleaf/features/auth/domain/entities/app_user.dart';
+import 'package:inkleaf/features/auth/domain/repositories/auth_repository.dart';
+import 'package:inkleaf/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:inkleaf/features/folders/domain/entities/folder.dart';
 import 'package:inkleaf/features/home/presentation/home_sections.dart';
 import 'package:inkleaf/features/notes/domain/entities/note.dart';
 import 'package:inkleaf/features/notes/domain/entities/note_sort.dart';
+import 'package:inkleaf/features/notes/presentation/cubit/background_picker_cubit.dart';
 import 'package:inkleaf/features/notes/presentation/cubit/sketch_cubit.dart';
+import 'package:inkleaf/features/notes/presentation/sketch/sketch_backgrounds.dart';
+import 'package:inkleaf/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:inkleaf/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:inkleaf/features/onboarding/presentation/cubit/app_start_cubit.dart';
+import 'package:inkleaf/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:inkleaf/features/security/domain/repositories/security_repository.dart';
 import 'package:inkleaf/features/security/domain/usecases/security_usecases.dart';
 import 'package:inkleaf/features/security/presentation/cubit/pin_cubit.dart';
+import 'package:inkleaf/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:inkleaf/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:inkleaf/features/sticky/data/repositories/sticky_board_repository_impl.dart';
+import 'package:inkleaf/features/sticky/domain/entities/sticky_placement.dart';
+import 'package:inkleaf/features/sticky/domain/repositories/sticky_board_repository.dart';
+import 'package:inkleaf/features/sticky/presentation/cubit/sticky_board_cubit.dart';
+import 'package:inkleaf/l10n/l10n.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _FakeSecurity implements SecurityRepository {
   _FakeSecurity({this.pin, this.biometrics = false});
@@ -64,6 +83,44 @@ Note _note(String id, {String? folder, bool pinned = false, DateTime? reminder, 
     createdAt: at,
     updatedAt: at,
   );
+}
+
+class _MemoryOnboarding implements OnboardingRepository {
+  _MemoryOnboarding({this.isComplete = false});
+
+  @override
+  bool isComplete;
+
+  @override
+  Future<void> markComplete() async => isComplete = true;
+}
+
+class _FakeAuth implements AuthRepository {
+  _FakeAuth({this.isAvailable = true, this.next, this.error});
+
+  @override
+  final bool isAvailable;
+  AppUser? next;
+  AuthException? error;
+  AppUser? _user;
+  final _changes = StreamController<AppUser?>.broadcast();
+
+  @override
+  AppUser? get currentUser => _user;
+  @override
+  Stream<AppUser?> get userChanges => _changes.stream;
+  @override
+  Future<AppUser?> signInWithGoogle() async {
+    if (error != null) throw error!;
+    _user = next;
+    return next;
+  }
+
+  @override
+  Future<void> signOut() async {
+    _user = null;
+    _changes.add(null);
+  }
 }
 
 void main() {
@@ -198,7 +255,7 @@ void main() {
       expect(s.pinned.map((n) => n.id), ['p']);
       expect(s.others.map((n) => n.id), ['due', 'past', 'x']);
       expect(s.dueToday, 1);
-      expect(s.summary, '4 notes · 1 due today');
+      expect(s.summary(lookupAppLocalizations(const Locale('en'))), '4 notes · 1 due today');
       expect(s.lockedFolderIds, {'secret'});
     });
 
@@ -211,4 +268,245 @@ void main() {
       expect(stale.pinned.length + stale.others.length, notes.length);
     });
   });
+
+  group('Sketch backgrounds', () {
+    test('catalogue ids are unique and every category has templates', () {
+      final ids = SketchBackgrounds.all.map((b) => b.id).toList();
+      expect(ids.toSet().length, ids.length);
+      for (final c in SketchCategory.values) {
+        expect(SketchBackgrounds.inCategory(c), isNotEmpty, reason: c.name);
+      }
+      expect(SketchBackgrounds.byId('missing').id, SketchBackgrounds.blankId);
+    });
+
+    test('every template draws in every language and orientation without throwing', () async {
+      SketchBackgrounds.useAppFont = false;
+      await initializeDateFormatting();
+      for (final locale in AppLocalizations.supportedLocales) {
+        final labels = lookupAppLocalizations(locale);
+        for (final bg in SketchBackgrounds.all) {
+          expect(bg.name(labels), isNot(bg.id), reason: '${bg.id} has no ${locale.languageCode} name');
+          for (final landscape in [false, true]) {
+            final recorder = PictureRecorder();
+            bg.paint(Canvas(recorder), const Size(300, 400), landscape: landscape, labels: labels);
+            recorder.endRecording().dispose();
+          }
+        }
+      }
+    });
+
+    test('SketchCubit rotates the page only while the canvas is untouched', () {
+      final cubit = SketchCubit(_FakeStorage())..setBackground('grid', landscape: true);
+      expect(cubit.state.backgroundId, 'grid');
+      expect(cubit.state.landscape, isTrue);
+
+      cubit
+        ..startStroke(Offset.zero)
+        ..setBackground('dots', landscape: false);
+      expect(cubit.state.backgroundId, 'dots');
+      expect(cubit.state.landscape, isTrue, reason: 'ink is laid out for landscape');
+
+      // Undo leaves the stroke on the redo stack, so rotation stays locked.
+      cubit.undo();
+      expect(cubit.state.canChangeOrientation, isFalse);
+    });
+
+    test('BackgroundPickerCubit opens on the current category and respects the lock', () {
+      final picker = BackgroundPickerCubit(backgroundId: 'kanban', landscape: false, orientationLocked: true);
+      expect(picker.state.category, SketchCategory.work);
+
+      picker
+        ..setLandscape(true)
+        ..showCategory(SketchCategory.study)
+        ..select('cornell');
+      expect(picker.state.landscape, isFalse);
+      expect(picker.state.background.name(lookupAppLocalizations(const Locale('en'))), 'Cornell notes');
+      expect(picker.state.visible.every((b) => b.category == SketchCategory.study), isTrue);
+    });
+  });
+
+  group('StickyBoardCubit', () {
+    test('sticks notes into separate spots and keeps the board unique', () {
+      final repo = _MemoryBoard();
+      final board = StickyBoardCubit(repo)
+        ..stick('a')
+        ..stick('b')
+        ..stick('a');
+      expect(board.state.placements.map((p) => p.noteId), ['a', 'b']);
+      final a = board.state.placements[0];
+      final b = board.state.placements[1];
+      expect((Offset(a.x, a.y) - Offset(b.x, b.y)).distance, greaterThan(0.25));
+      expect(repo.saved, board.state.placements);
+    });
+
+    test('dragging lifts to the front, clamps to the board and saves on release', () {
+      final repo = _MemoryBoard();
+      final board = StickyBoardCubit(repo)
+        ..stick('a')
+        ..stick('b');
+      final savesBefore = repo.saves;
+
+      board
+        ..startDrag('a')
+        ..drag(const Offset(5, -5));
+      expect(board.state.placements.last.noteId, 'a', reason: 'dragged sticky is on top');
+      expect(board.state.draggingId, 'a');
+      expect(board.state.placements.last.x, 1.0);
+      expect(board.state.placements.last.y, 0.0);
+      expect(repo.saves, savesBefore, reason: 'no disk writes mid-drag');
+
+      board.endDrag();
+      expect(board.state.draggingId, isNull);
+      expect(repo.saves, savesBefore + 1);
+    });
+
+    test('forgets notes that are gone for good but keeps trashed ones', () {
+      final board = StickyBoardCubit(_MemoryBoard())
+        ..stick('kept')
+        ..stick('trashed')
+        ..stick('deleted');
+      board.forgetMissing({'kept', 'trashed'});
+      expect(board.state.placements.map((p) => p.noteId), ['kept', 'trashed']);
+    });
+
+    test('repository round-trips placements and survives bad data', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final repo = StickyBoardRepositoryImpl(prefs);
+      const placements = [StickyPlacement(noteId: 'a', x: 0.2, y: 0.7)];
+      await repo.save(placements);
+      expect(repo.load(), placements);
+
+      await prefs.setString('sticky_board_v1', 'not json');
+      expect(repo.load(), isEmpty);
+    });
+  });
+
+  group('Onboarding', () {
+    test('first launch goes splash → tour → home and remembers it', () async {
+      final repo = _MemoryOnboarding();
+      final cubit = AppStartCubit(repo);
+      expect(cubit.state, AppStage.splash);
+
+      cubit.splashFinished();
+      expect(cubit.state, AppStage.onboarding);
+
+      await cubit.finishOnboarding();
+      expect(cubit.state, AppStage.home);
+      expect(repo.isComplete, isTrue);
+    });
+
+    test('later launches skip the tour', () {
+      final cubit = AppStartCubit(_MemoryOnboarding(isComplete: true))..splashFinished();
+      expect(cubit.state, AppStage.home);
+    });
+
+    test('a second splash callback changes nothing', () async {
+      final cubit = AppStartCubit(_MemoryOnboarding())..splashFinished();
+      await cubit.finishOnboarding();
+      cubit.splashFinished();
+      expect(cubit.state, AppStage.home);
+    });
+
+    test('page index is clamped and knows the last page', () {
+      final cubit = OnboardingCubit(pageCount: 4);
+      expect(cubit.isLast, isFalse);
+      cubit.pageChanged(9);
+      expect(cubit.state, 3);
+      expect(cubit.isLast, isTrue);
+    });
+
+    test('the flag survives in shared preferences', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      expect(OnboardingRepositoryImpl(prefs).isComplete, isFalse);
+      await OnboardingRepositoryImpl(prefs).markComplete();
+      expect(OnboardingRepositoryImpl(prefs).isComplete, isTrue);
+    });
+  });
+
+  group('Localization', () {
+    test('the language choice is saved and an empty code follows the device', () async {
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final cubit = SettingsCubit(SettingsRepositoryImpl(prefs));
+      expect(cubit.state.followsSystemLanguage, isTrue);
+
+      cubit.setLanguage('es');
+      await Future<void>.delayed(Duration.zero);
+      expect(SettingsCubit(SettingsRepositoryImpl(prefs)).state.languageCode, 'es');
+
+      cubit.setLanguage('');
+      await Future<void>.delayed(Duration.zero);
+      expect(SettingsCubit(SettingsRepositoryImpl(prefs)).state.followsSystemLanguage, isTrue);
+    });
+
+    test('every language in the picker has translations and plurals', () {
+      final supported = AppLocalizations.supportedLocales.map((l) => l.languageCode).toSet();
+      for (final language in L10n.languages) {
+        expect(supported, contains(language.code));
+        final l = lookupAppLocalizations(Locale(language.code));
+        expect(l.noteCount(1), isNot(l.noteCount(2)), reason: language.code);
+        expect(l.noteCount(5), contains('5'));
+      }
+      expect(lookupAppLocalizations(const Locale('es')).noteCount(3), '3 notas');
+    });
+  });
+
+  group('AuthCubit', () {
+    const ada = AppUser(id: 'u1', name: 'Ada Lovelace', email: 'ada@example.com');
+
+    test('is hidden where sign-in is not offered', () {
+      final cubit = AuthCubit(_FakeAuth(isAvailable: false));
+      expect(cubit.state.status, AuthStatus.unavailable);
+      expect(cubit.state.isAvailable, isFalse);
+    });
+
+    test('signs in with Google, then out again', () async {
+      final cubit = AuthCubit(_FakeAuth(next: ada));
+      expect(cubit.state.status, AuthStatus.signedOut);
+      await cubit.signInWithGoogle();
+      expect(cubit.state.status, AuthStatus.signedIn);
+      expect(cubit.state.user, ada);
+      await cubit.signOut();
+      expect(cubit.state.status, AuthStatus.signedOut);
+      expect(cubit.state.user, isNull);
+    });
+
+    test('closing the picker is not an error', () async {
+      final cubit = AuthCubit(_FakeAuth());
+      await cubit.signInWithGoogle();
+      expect(cubit.state.status, AuthStatus.signedOut);
+      expect(cubit.state.failure, isNull);
+    });
+
+    test('a failed sign-in reports why, once per attempt', () async {
+      final cubit = AuthCubit(_FakeAuth(error: const AuthException(AuthFailure.network)));
+      await cubit.signInWithGoogle();
+      expect(cubit.state.failure, AuthFailure.network);
+      expect(cubit.state.attempt, 1);
+      await cubit.signInWithGoogle();
+      expect(cubit.state.attempt, 2);
+    });
+
+    test('avatar initials fall back sensibly', () {
+      expect(ada.initials, 'AL');
+      expect(const AppUser(id: 'x', email: 'sam.lee@mail.com').initials, 'SL');
+      expect(const AppUser(id: 'y').initials, '?');
+    });
+  });
+}
+
+class _MemoryBoard implements StickyBoardRepository {
+  List<StickyPlacement> saved = const [];
+  int saves = 0;
+
+  @override
+  List<StickyPlacement> load() => saved;
+
+  @override
+  Future<void> save(List<StickyPlacement> placements) async {
+    saved = placements;
+    saves++;
+  }
 }

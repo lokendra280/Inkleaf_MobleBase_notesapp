@@ -13,6 +13,7 @@ import '../../../notes/presentation/cubit/notes_cubit.dart';
 import '../../../notes/presentation/pages/note_editor_page.dart';
 import '../../../notes/presentation/widgets/note_actions.dart';
 import '../cubit/calendar_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Agenda view: notes appear on the day they were written and on the
 /// day of their reminder.
@@ -44,12 +45,12 @@ class _CalendarView extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: ScreenHeader(
-              title: 'Calendar',
+              title: context.l10n.tabCalendar,
               actions: [
                 if (!isToday)
                   TextButton(
                     onPressed: context.read<CalendarCubit>().jumpToToday,
-                    child: const Text('Today'),
+                    child: Text(context.l10n.today),
                   ),
               ],
             ),
@@ -62,13 +63,13 @@ class _CalendarView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      DateFormat('EEEE, MMMM d').format(cal.selected),
+                      DateFormat.MMMMEEEEd(context.l10n.localeName).format(cal.selected),
                       style: AppTheme.serif(size: 17, color: context.ink.ink),
                     ),
                   ),
                   TextButton.icon(
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('Plan'),
+                    label: Text(context.l10n.plan),
                     onPressed: () {
                       final at = DateTime(cal.selected.year, cal.selected.month, cal.selected.day, 9);
                       NoteEditorPage.open(context, reminderAt: at.isAfter(DateTime.now()) ? at : null);
@@ -79,11 +80,11 @@ class _CalendarView extends StatelessWidget {
             ),
           ),
           if (agenda.isEmpty)
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: EmptyState(
-                icon: Icons.event_available_outlined,
-                title: 'A quiet day',
-                message: 'No notes or reminders here yet. Tap Plan to add one.',
+                icon: const Icon(Icons.event_available_outlined),
+                title: context.l10n.calendarEmptyTitle,
+                message: context.l10n.calendarEmptyMessage,
               ),
             )
           else
@@ -136,20 +137,20 @@ class _MonthPanel extends StatelessWidget {
           Row(
             children: [
               BarIconButton(
-                icon: Icons.chevron_left_rounded,
-                tooltip: 'Previous month',
+                icon: const Icon(Icons.chevron_left_rounded),
+                tooltip: context.l10n.previousMonth,
                 onPressed: () => cubit.showMonth(DateTime(focused.year, focused.month - 1)),
               ),
               Expanded(
                 child: Text(
-                  DateFormat('MMMM y').format(focused),
+                  DateFormat.yMMMM(context.l10n.localeName).format(focused),
                   textAlign: TextAlign.center,
                   style: AppTheme.serif(size: 16, color: ink.ink),
                 ),
               ),
               BarIconButton(
-                icon: Icons.chevron_right_rounded,
-                tooltip: 'Next month',
+                icon: const Icon(Icons.chevron_right_rounded),
+                tooltip: context.l10n.nextMonth,
                 onPressed: () => cubit.showMonth(DateTime(focused.year, focused.month + 1)),
               ),
             ],
@@ -170,7 +171,7 @@ class _MonthPanel extends StatelessWidget {
             calendarBuilders: CalendarBuilders(
               dowBuilder: (context, day) => Center(
                 child: Text(
-                  DateFormat.E().format(day).substring(0, 1),
+                  DateFormat('EEEEE', context.l10n.localeName).format(day),
                   style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink.inkMuted),
                 ),
               ),
@@ -200,7 +201,10 @@ class _DayCell extends StatelessWidget {
     final bg = selected ? ink.accent : (today ? ink.accentSoft : Colors.transparent);
     final fg = selected ? ink.onAccent : (today ? ink.onAccentSoft : ink.ink);
     return Semantics(
-      label: '${DateFormat.MMMMd().format(day)}${count > 0 ? ', $count ${count == 1 ? 'item' : 'items'}' : ''}',
+      label: [
+        DateFormat.MMMMd(context.l10n.localeName).format(day),
+        if (count > 0) context.l10n.itemCount(count),
+      ].join(', '),
       selected: selected,
       excludeSemantics: true,
       child: Column(
@@ -260,68 +264,60 @@ class _AgendaTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     final note = entry.note;
-    final title = note.title.trim().isEmpty ? 'Untitled note' : note.title.trim();
+    final l = context.l10n;
+    final title = note.title.trim().isEmpty ? l.untitledNote : note.title.trim();
     final preview = note.previewText.trim().split('\n').first;
-    final subtitle = locked ? 'Locked' : (preview.isNotEmpty ? preview : (entry.isReminder ? 'Reminder' : 'Written'));
+    final subtitle = locked ? l.locked : (preview.isNotEmpty ? preview : (entry.isReminder ? l.reminder : l.written));
+    // 12-hour locales show "6:30" over "PM"; 24-hour ones show just "18:30".
+    final fullTime = DateFormat.jm(l.localeName).format(entry.at);
+    final period = DateFormat('a', l.localeName).format(entry.at);
+    final twelveHour = fullTime.contains(period);
+    final time = twelveHour ? fullTime.replaceFirst(period, '').trim() : fullTime;
     final bg = AppPalette.noteColor(note.colorIndex, Theme.of(context).brightness);
 
-    return Material(
+    return InkSurface(
       color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: note.colorIndex == 0 ? BorderSide(color: ink.line) : BorderSide.none,
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: IntrinsicHeight(
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 52,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(DateFormat('h:mm').format(entry.at),
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink.ink)),
-                      Text(DateFormat('a').format(entry.at), style: TextStyle(fontSize: 11, color: ink.inkMuted)),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Container(width: 2, decoration: BoxDecoration(color: ink.line, borderRadius: BorderRadius.circular(1))),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.serif(size: 15, color: ink.ink)),
-                      const SizedBox(height: 2),
-                      Text(subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: ink.inkBody)),
-                    ],
-                  ),
-                ),
-                if (entry.isReminder) ...[
-                  const SizedBox(width: 8),
-                  Icon(
-                    note.hasActiveReminder ? Icons.alarm_rounded : Icons.alarm_off_rounded,
-                    size: 16,
-                    color: ink.inkMuted,
-                  ),
+      radius: 18,
+      border: note.colorIndex == 0 ? BorderSide(color: ink.line) : null,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: IntrinsicHeight(
+        child: Row(
+          children: [
+            SizedBox(
+              width: 52,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(time, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: ink.ink)),
+                  if (twelveHour) Text(period, style: TextStyle(fontSize: 11, color: ink.inkMuted)),
                 ],
-              ],
+              ),
             ),
-          ),
+            const SizedBox(width: 12),
+            Container(width: 2, decoration: BoxDecoration(color: ink.line, borderRadius: BorderRadius.circular(1))),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(title,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.serif(size: 15, color: ink.ink)),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, color: ink.inkBody)),
+                ],
+              ),
+            ),
+            if (entry.isReminder) ...[
+              const SizedBox(width: 8),
+              note.hasActiveReminder
+                  ? AppIcon(AppIcons.reminder, size: 16, color: ink.inkMuted)
+                  : Icon(Icons.alarm_off_rounded, size: 16, color: ink.inkMuted),
+            ],
+          ],
         ),
       ),
     );

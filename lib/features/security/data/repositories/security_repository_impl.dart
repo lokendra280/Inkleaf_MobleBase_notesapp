@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/utils/id.dart';
 import '../../domain/repositories/security_repository.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Stores only a salted SHA-256 hash of the PIN — never the PIN itself.
 class SecurityRepositoryImpl implements SecurityRepository {
@@ -48,7 +49,7 @@ class SecurityRepositoryImpl implements SecurityRepository {
   Future<bool> authenticateWithBiometrics() async {
     try {
       return await _auth.authenticate(
-        localizedReason: 'Unlock your Inkleaf notes',
+        localizedReason: L10n.current.biometricReason,
         options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
     } catch (_) {

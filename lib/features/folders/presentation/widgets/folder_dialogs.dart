@@ -9,6 +9,7 @@ import '../../../notes/presentation/cubit/notes_cubit.dart';
 import '../../../security/presentation/widgets/lock_gate.dart';
 import '../../domain/entities/folder.dart';
 import '../cubit/folders_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 Future<({String name, int colorIndex})?> showFolderDialog(BuildContext context, {Folder? existing}) {
   final controller = TextEditingController(text: existing?.name ?? '');
@@ -17,7 +18,7 @@ Future<({String name, int colorIndex})?> showFolderDialog(BuildContext context, 
     context: context,
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setState) => AlertDialog(
-        title: Text(existing == null ? 'New folder' : 'Edit folder'),
+        title: Text(existing == null ? context.l10n.newFolder : context.l10n.editFolder),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,7 +27,7 @@ Future<({String name, int colorIndex})?> showFolderDialog(BuildContext context, 
               controller: controller,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Folder name'),
+              decoration: InputDecoration(hintText: context.l10n.folderNameHint),
               onSubmitted: (_) {
                 final name = controller.text.trim();
                 if (name.isNotEmpty) Navigator.pop(ctx, (name: name, colorIndex: color));
@@ -43,14 +44,14 @@ Future<({String name, int colorIndex})?> showFolderDialog(BuildContext context, 
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(context.l10n.cancel)),
           FilledButton(
             onPressed: () {
               final name = controller.text.trim();
               if (name.isEmpty) return;
               Navigator.pop(ctx, (name: name, colorIndex: color));
             },
-            child: Text(existing == null ? 'Create' : 'Save'),
+            child: Text(existing == null ? context.l10n.create : context.l10n.save),
           ),
         ],
       ),
@@ -76,19 +77,19 @@ Future<bool> showFolderActions(BuildContext context, Folder folder) async {
     builder: (ctx) => Column(
       children: [
         SheetAction(
-          icon: Icons.edit_outlined,
-          label: 'Rename & colour',
+          icon: const Icon(Icons.edit_outlined),
+          label: context.l10n.renameAndColour,
           onTap: () => Navigator.pop(ctx, 'edit'),
         ),
         SheetAction(
-          icon: folder.isLocked ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
-          label: folder.isLocked ? 'Unlock folder' : 'Lock folder',
-          detail: folder.isLocked ? null : 'Hides everything inside',
+          icon: folder.isLocked ? const Icon(Icons.lock_open_rounded) : const AppIcon(AppIcons.lock),
+          label: folder.isLocked ? context.l10n.unlockFolder : context.l10n.lockFolder,
+          detail: folder.isLocked ? null : context.l10n.lockFolderDetail,
           onTap: () => Navigator.pop(ctx, 'lock'),
         ),
         SheetAction(
-          icon: Icons.delete_outline_rounded,
-          label: 'Delete folder',
+          icon: const AppIcon(AppIcons.trash),
+          label: context.l10n.deleteFolder,
           destructive: true,
           onTap: () => Navigator.pop(ctx, 'delete'),
         ),
@@ -110,14 +111,14 @@ Future<bool> showFolderActions(BuildContext context, Folder folder) async {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('Delete “${folder.name}”?'),
-          content: const Text('The folder is removed. Its notes and sub-folders are kept and move up one level.'),
+          title: Text(context.l10n.deleteFolderTitle(folder.name)),
+          content: Text(context.l10n.deleteFolderMessage),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: ctx.ink.danger, foregroundColor: ctx.ink.paper),
               onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Delete'),
+              child: Text(context.l10n.delete),
             ),
           ],
         ),

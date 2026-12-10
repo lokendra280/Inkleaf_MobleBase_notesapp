@@ -5,6 +5,8 @@ import 'package:in_app_update/in_app_update.dart';
 
 import '../services/app_update_service.dart';
 import '../theme/app_theme.dart';
+import '../../core/widgets/common.dart';
+import '../../l10n/l10n.dart';
 
 enum UpdateCheckOutcome { upToDate, prompted, failed }
 
@@ -95,7 +97,7 @@ class AppUpdateListenerState extends State<AppUpdateListener> with WidgetsBindin
         if (status == InstallStatus.downloaded) _showRestartSnack();
       });
       final accepted = await _service.startFlexibleUpdate();
-      if (accepted && mounted) _snack('Downloading update…');
+      if (accepted && mounted) _snack(context.l10n.updateDownloading);
       return;
     }
     if (update.immediateAllowed) await _service.performImmediateUpdate();
@@ -106,9 +108,9 @@ class AppUpdateListenerState extends State<AppUpdateListener> with WidgetsBindin
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: const Text('A new version of Inkleaf is ready'),
+        content: Text(context.l10n.updateReady),
         duration: const Duration(days: 1),
-        action: SnackBarAction(label: 'Restart', onPressed: _service.completeFlexibleUpdate),
+        action: SnackBarAction(label: context.l10n.restart, onPressed: _service.completeFlexibleUpdate),
       ));
   }
 
@@ -119,8 +121,8 @@ class AppUpdateListenerState extends State<AppUpdateListener> with WidgetsBindin
     final choice = await showDialog<_StoreChoice>(
       context: context,
       builder: (ctx) => AlertDialog(
-        icon: Icon(Icons.system_update_rounded, color: scheme.primary),
-        title: Text('Update available', style: AppTheme.serif(size: 22)),
+        icon: AppIcon(AppIcons.update, color: scheme.primary),
+        title: Text(context.l10n.updateAvailable, style: AppTheme.serif(size: 22)),
         content: ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 240),
           child: SingleChildScrollView(
@@ -128,10 +130,10 @@ class AppUpdateListenerState extends State<AppUpdateListener> with WidgetsBindin
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Inkleaf ${update.version} is on the App Store.'),
+                Text(context.l10n.updateOnStore(update.version)),
                 if (update.releaseNotes case final notes? when notes.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  Text("What's new", style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
+                  Text(context.l10n.whatsNew, style: TextStyle(fontWeight: FontWeight.w700, color: scheme.onSurface)),
                   const SizedBox(height: 4),
                   Text(notes, style: TextStyle(color: scheme.onSurfaceVariant)),
                 ],
@@ -141,9 +143,9 @@ class AppUpdateListenerState extends State<AppUpdateListener> with WidgetsBindin
         ),
         actions: [
           if (!manual)
-            TextButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.skip), child: const Text('Skip')),
-          TextButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.later), child: const Text('Later')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.update), child: const Text('Update')),
+            TextButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.skip), child: Text(context.l10n.skip)),
+          TextButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.later), child: Text(context.l10n.later)),
+          FilledButton(onPressed: () => Navigator.pop(ctx, _StoreChoice.update), child: Text(context.l10n.update)),
         ],
       ),
     );

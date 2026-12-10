@@ -6,6 +6,8 @@ import '../../../folders/presentation/pages/folders_page.dart';
 import '../../../notes/presentation/widgets/composer_sheet.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import 'notes_tab.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../../l10n/l10n.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
@@ -18,12 +20,12 @@ class _HomeShellState extends State<HomeShell> {
   // Which tab is visible is pure view state, so it stays local.
   int _index = 0;
 
-  static const _tabs = [
-    (Icons.edit_outlined, 'Notes'),
-    (Icons.calendar_month_outlined, 'Calendar'),
-    (Icons.folder_outlined, 'Folders'),
-    (Icons.tune_rounded, 'Settings'),
-  ];
+  static List<(String, String)> _tabs(AppLocalizations l) => [
+        (AppIcons.notes, l.tabNotes),
+        (AppIcons.calendar, l.tabCalendar),
+        (AppIcons.folders, l.tabFolders),
+        (AppIcons.settings, l.tabSettings),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +49,7 @@ class _HomeShellState extends State<HomeShell> {
         ),
         bottomNavigationBar: _FloatingNavBar(
           index: _index,
-          tabs: _tabs,
+          tabs: _tabs(context.l10n),
           onChanged: (i) => setState(() => _index = i),
         ),
       ),
@@ -72,8 +74,8 @@ class _WriteButton extends StatelessWidget {
       child: FloatingActionButton.extended(
         heroTag: 'write',
         onPressed: onPressed,
-        icon: const Icon(Icons.edit_outlined, size: 20),
-        label: const Text('Write'),
+        icon: const AppIcon(AppIcons.notes, size: 20),
+        label: Text(context.l10n.write),
       ),
     );
   }
@@ -84,7 +86,7 @@ class _FloatingNavBar extends StatelessWidget {
   const _FloatingNavBar({required this.index, required this.tabs, required this.onChanged});
 
   final int index;
-  final List<(IconData, String)> tabs;
+  final List<(String, String)> tabs;
   final ValueChanged<int> onChanged;
 
   @override
@@ -113,12 +115,18 @@ class _FloatingNavBar extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
+              // Flexible, with most of the room going to the selected tab, so a
+              // long translated label ("Einstellungen") fits, and on a very
+              // narrow screen shortens with an ellipsis instead of overflowing.
               for (var i = 0; i < tabs.length; i++)
-                _NavItem(
-                  icon: tabs[i].$1,
-                  label: tabs[i].$2,
-                  selected: i == index,
-                  onTap: () => onChanged(i),
+                Flexible(
+                  flex: i == index ? 3 : 1,
+                  child: _NavItem(
+                    icon: tabs[i].$1,
+                    label: tabs[i].$2,
+                    selected: i == index,
+                    onTap: () => onChanged(i),
+                  ),
                 ),
             ],
           ),
@@ -131,7 +139,8 @@ class _FloatingNavBar extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
 
-  final IconData icon;
+  /// Path from `AppIcons`.
+  final String icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -160,19 +169,24 @@ class _NavItem extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: selected ? 20 : 22, color: selected ? ink.onNavActive : ink.navIdle),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 240),
-                  curve: Curves.easeOutCubic,
-                  child: selected
-                      ? Padding(
-                          padding: const EdgeInsets.only(left: 8),
-                          child: Text(
-                            label,
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink.onNavActive),
-                          ),
-                        )
-                      : const SizedBox.shrink(),
+                AppIcon(icon, size: selected ? 20 : 22, color: selected ? ink.onNavActive : ink.navIdle),
+                Flexible(
+                  child: AnimatedSize(
+                    duration: const Duration(milliseconds: 240),
+                    curve: Curves.easeOutCubic,
+                    child: selected
+                        ? Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: Text(
+                              label,
+                              maxLines: 1,
+                              softWrap: false,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink.onNavActive),
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                 ),
               ],
             ),

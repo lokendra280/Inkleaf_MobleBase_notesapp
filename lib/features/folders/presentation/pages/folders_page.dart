@@ -14,6 +14,7 @@ import '../widgets/folder_dialogs.dart';
 import '../widgets/folder_tile.dart';
 import 'folder_detail_page.dart';
 import 'unfiled_page.dart';
+import '../../../../l10n/l10n.dart';
 
 Future<void> openFolder(BuildContext context, Folder folder) async {
   if (folder.isLocked && !await LockGate.unlock(context)) return;
@@ -83,11 +84,11 @@ class FoldersPage extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(
             child: ScreenHeader(
-              title: 'Folders',
+              title: context.l10n.tabFolders,
               actions: [
                 RoundIconButton(
-                  icon: Icons.create_new_folder_outlined,
-                  tooltip: 'New folder',
+                  icon: const Icon(Icons.create_new_folder_outlined),
+                  tooltip: context.l10n.newFolder,
                   onPressed: () => createFolder(context),
                 ),
               ],
@@ -99,15 +100,15 @@ class FoldersPage extends StatelessWidget {
               child: Row(
                 children: [
                   _QuickCard(
-                    icon: Icons.inbox_outlined,
-                    label: 'Unfiled',
+                    icon: const Icon(Icons.inbox_outlined),
+                    label: context.l10n.unfiled,
                     count: unfiled,
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const UnfiledPage())),
                   ),
                   const SizedBox(width: 10),
                   _QuickCard(
-                    icon: Icons.delete_outline_rounded,
-                    label: 'Trash',
+                    icon: const AppIcon(AppIcons.trash),
+                    label: context.l10n.trash,
                     count: trashed,
                     onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TrashPage())),
                   ),
@@ -115,20 +116,20 @@ class FoldersPage extends StatelessWidget {
               ),
             ),
           ),
-          const SliverToBoxAdapter(child: SectionLabel('Your folders')),
+          SliverToBoxAdapter(child: SectionLabel(context.l10n.yourFolders)),
           if (top.isEmpty)
             SliverToBoxAdapter(
               child: Column(
                 children: [
-                  const EmptyState(
-                    icon: Icons.folder_open_rounded,
-                    title: 'No folders yet',
-                    message: 'Folders can hold notes and other folders. Lock one to hide everything inside.',
+                  EmptyState(
+                    icon: const Icon(Icons.folder_open_rounded),
+                    title: context.l10n.noFoldersTitle,
+                    message: context.l10n.noFoldersMessage,
                   ),
                   FilledButton.icon(
                     onPressed: () => createFolder(context),
                     icon: const Icon(Icons.add_rounded, size: 18),
-                    label: const Text('New folder'),
+                    label: Text(context.l10n.newFolder),
                   ),
                 ],
               ),
@@ -145,7 +146,7 @@ class FoldersPage extends StatelessWidget {
 class _QuickCard extends StatelessWidget {
   const _QuickCard({required this.icon, required this.label, required this.count, required this.onTap});
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final int count;
   final VoidCallback onTap;
@@ -158,25 +159,18 @@ class _QuickCard extends StatelessWidget {
         button: true,
         label: '$label, $count',
         excludeSemantics: true,
-        child: Material(
-          color: ink.muted,
-          borderRadius: BorderRadius.circular(16),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(16),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(icon, size: 20, color: ink.accent),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink.ink)),
-                  ),
-                  Text('$count', style: TextStyle(fontSize: 13, color: ink.inkMuted)),
-                ],
+        child: InkSurface(
+          onTap: onTap,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              IconTheme.merge(data: IconThemeData(size: 20, color: ink.accent), child: icon),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: ink.ink)),
               ),
-            ),
+              Text('$count', style: TextStyle(fontSize: 13, color: ink.inkMuted)),
+            ],
           ),
         ),
       ),

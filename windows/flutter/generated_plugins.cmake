@@ -4,6 +4,8 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   file_selector_windows
+  firebase_core
+  firebase_auth
   local_auth_windows
   printing
   url_launcher_windows

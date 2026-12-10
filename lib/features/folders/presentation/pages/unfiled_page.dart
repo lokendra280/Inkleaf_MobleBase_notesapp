@@ -7,6 +7,7 @@ import '../../../../core/widgets/common.dart';
 import '../../../notes/presentation/cubit/notes_cubit.dart';
 import '../../../notes/presentation/widgets/note_actions.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Notes that don't belong to any folder.
 class UnfiledPage extends StatelessWidget {
@@ -22,19 +23,19 @@ class UnfiledPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         leading: const InkBackButton(),
-        title: Text('Unfiled', style: AppTheme.serif(size: 20, color: context.ink.ink)),
+        title: Text(context.l10n.unfiled, style: AppTheme.serif(size: 20, color: context.ink.ink)),
       ),
       body: notes.isEmpty
-          ? const Center(
+          ? Center(
               child: EmptyState(
-                icon: Icons.inbox_outlined,
-                title: 'All tidy',
-                message: 'Every note is in a folder.',
+                icon: const Icon(Icons.inbox_outlined),
+                title: context.l10n.unfiledEmptyTitle,
+                message: context.l10n.unfiledEmptyMessage,
               ),
             )
           : CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(child: SectionLabel('Notes · ${notes.length}')),
+                SliverToBoxAdapter(child: SectionLabel(context.l10n.sectionWithCount(context.l10n.tabNotes, '${notes.length}'))),
                 NotesSliver(notes: notes, isGrid: isGrid, showFolder: false),
                 const SliverToBoxAdapter(child: SizedBox(height: 32)),
               ],

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/utils/id.dart';
+import '../../../../core/widgets/common.dart';
 import '../../domain/entities/checklist_item.dart';
 import 'note_card.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Editable checklist. The items live in the editor cubit; this widget only
 /// owns the text controllers and focus nodes for the rows on screen.
@@ -101,7 +103,7 @@ class _ChecklistEditorState extends State<ChecklistEditor> {
                       Expanded(child: ProgressLine(value: done.length / total)),
                       const SizedBox(width: 10),
                       Text(
-                        '${done.length} of $total',
+                        context.l10n.checklistProgress('${done.length}', '$total'),
                         style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink.accent),
                       ),
                     ],
@@ -116,14 +118,14 @@ class _ChecklistEditorState extends State<ChecklistEditor> {
                   child: Row(children: [
                     Icon(Icons.add_rounded, size: 20, color: ink.accent),
                     const SizedBox(width: 10),
-                    Text('Add item', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink.accent)),
+                    Text(context.l10n.addItem, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: ink.accent)),
                   ]),
                 ),
               ),
               if (done.isNotEmpty) ...[
                 const SizedBox(height: 8),
                 Text(
-                  'Completed · ${done.length}',
+                  context.l10n.completedCount('${done.length}'),
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ink.inkMuted),
                 ),
                 ...done.map(_row),
@@ -150,7 +152,7 @@ class _ChecklistEditorState extends State<ChecklistEditor> {
               focusNode: _focus(item.id),
               textInputAction: TextInputAction.next,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration.collapsed(hintText: 'List item', filled: false),
+              decoration: bareInputDecoration(hintText: context.l10n.listItemHint),
               style: TextStyle(
                 fontSize: 16,
                 decoration: item.done ? TextDecoration.lineThrough : null,
@@ -161,8 +163,8 @@ class _ChecklistEditorState extends State<ChecklistEditor> {
             ),
           ),
           IconButton(
-            tooltip: 'Remove item',
-            icon: Icon(Icons.close_rounded, size: 16, color: ink.inkMuted),
+            tooltip: context.l10n.removeItem,
+            icon: AppIcon(AppIcons.close, size: 16, color: ink.inkMuted),
             onPressed: () => _remove(item),
           ),
         ],

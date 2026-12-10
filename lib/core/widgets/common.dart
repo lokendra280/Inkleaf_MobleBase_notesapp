@@ -2,6 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/ink_colors.dart';
+import 'ink_surface.dart';
+import '../../l10n/l10n.dart';
+
+// One import gives screens the assets and every shared building block.
+export '../assets/assets.dart';
+export 'app_icon.dart';
+export 'ink_surface.dart';
 
 /// Large serif page title used by the top-level tabs.
 class ScreenHeader extends StatelessWidget {
@@ -27,10 +34,30 @@ class ScreenHeader extends StatelessWidget {
       );
 }
 
+/// Decoration for text typed straight onto the page (note title, checklist
+/// rows): no fill, padding or outline in any state.
+///
+/// `InputDecoration.collapsed` alone isn't enough, because it only sets the
+/// default border and the theme's rounded `focusedBorder` still appears on focus.
+InputDecoration bareInputDecoration({String? hintText, TextStyle? hintStyle}) => InputDecoration(
+      isCollapsed: true,
+      hintText: hintText,
+      hintStyle: hintStyle,
+      filled: false,
+      contentPadding: EdgeInsets.zero,
+      border: InputBorder.none,
+      enabledBorder: InputBorder.none,
+      focusedBorder: InputBorder.none,
+      disabledBorder: InputBorder.none,
+      errorBorder: InputBorder.none,
+      focusedErrorBorder: InputBorder.none,
+    );
+
 class EmptyState extends StatelessWidget {
   const EmptyState({super.key, required this.icon, required this.title, required this.message});
 
-  final IconData icon;
+  /// An [Icon] or `AppIcon`; sized and tinted here.
+  final Widget icon;
   final String title;
   final String message;
 
@@ -47,7 +74,7 @@ class EmptyState extends StatelessWidget {
             width: 84,
             height: 84,
             decoration: BoxDecoration(color: ink.accentSoft, borderRadius: BorderRadius.circular(28)),
-            child: Icon(icon, size: 38, color: ink.onAccentSoft),
+            child: IconTheme.merge(data: IconThemeData(size: 38, color: ink.onAccentSoft), child: icon),
           ),
           const SizedBox(height: 20),
           Text(title, style: AppTheme.serif(size: 20, color: ink.ink), textAlign: TextAlign.center),
@@ -87,7 +114,10 @@ class SectionLabel extends StatelessWidget {
       );
 }
 
-/// 40 px filled circle holding a single icon (header actions).
+/// 40 px filled circle holding one icon: header actions and sketch tools.
+///
+/// [selected] gives it the soft-accent fill and accent ring used for the
+/// active tool.
 class RoundIconButton extends StatelessWidget {
   const RoundIconButton({
     super.key,
@@ -95,25 +125,46 @@ class RoundIconButton extends StatelessWidget {
     required this.onPressed,
     required this.tooltip,
     this.size = 40,
+    this.selected,
   });
 
-  final IconData icon;
+  /// An [Icon], `AppIcon` or any small widget (e.g. a colour dot).
+  final Widget icon;
   final VoidCallback? onPressed;
   final String tooltip;
   final double size;
 
+  /// Null for a plain action button; true/false for a toggleable tool.
+  final bool? selected;
+
   @override
   Widget build(BuildContext context) {
     final ink = context.ink;
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: ink.muted,
-        shape: const CircleBorder(),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onPressed,
-          child: SizedBox.square(dimension: size, child: Icon(icon, size: 20, color: ink.ink)),
+    final on = selected ?? false;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Tooltip(
+        message: tooltip,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: on ? ink.accent : Colors.transparent, width: 2),
+          ),
+          child: Material(
+            color: on ? ink.accentSoft : ink.muted,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onPressed,
+              child: Center(
+                child: IconTheme.merge(data: IconThemeData(size: 20, color: ink.ink), child: icon),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -124,7 +175,8 @@ class RoundIconButton extends StatelessWidget {
 class BarIconButton extends StatelessWidget {
   const BarIconButton({super.key, required this.icon, required this.tooltip, required this.onPressed, this.color});
 
-  final IconData icon;
+  /// An [Icon] or `AppIcon`; colour comes from [color] and the enabled state.
+  final Widget icon;
   final String tooltip;
   final VoidCallback? onPressed;
   final Color? color;
@@ -133,7 +185,8 @@ class BarIconButton extends StatelessWidget {
   Widget build(BuildContext context) => IconButton(
         tooltip: tooltip,
         onPressed: onPressed,
-        icon: Icon(icon, size: 22),
+        iconSize: 22,
+        icon: icon,
         color: color ?? context.ink.ink,
         disabledColor: context.ink.inkMuted.withValues(alpha: 0.5),
         constraints: const BoxConstraints.tightFor(width: 44, height: 44),
@@ -148,7 +201,7 @@ class InkBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BarIconButton(
-        icon: Icons.chevron_left_rounded,
+        icon: const Icon(Icons.chevron_left_rounded),
         tooltip: MaterialLocalizations.of(context).backButtonTooltip,
         onPressed: onPressed ?? () => Navigator.of(context).maybePop(),
       );
@@ -206,7 +259,8 @@ class MetaChip extends StatelessWidget {
     this.strike = false,
   });
 
-  final IconData icon;
+  /// An [Icon] or `AppIcon`; sized and tinted here.
+  final Widget icon;
   final String label;
   final VoidCallback? onTap;
   final Color? background;
@@ -217,29 +271,23 @@ class MetaChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     final fg = foreground ?? ink.inkBody;
-    return Material(
+    return InkSurface(
       color: background ?? ink.chipOnNote,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 14, color: fg),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-                color: fg,
-                decoration: strike ? TextDecoration.lineThrough : null,
-              ),
-            ),
-          ]),
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        IconTheme.merge(data: IconThemeData(size: 14, color: fg), child: icon),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: fg,
+            decoration: strike ? TextDecoration.lineThrough : null,
+          ),
         ),
-      ),
+      ]),
     );
   }
 }
@@ -274,7 +322,7 @@ class ColorSwatchRow extends StatelessWidget {
           Semantics(
             button: true,
             selected: i == selected,
-            label: labels?[i] ?? 'Colour ${i + 1}',
+            label: labels?[i] ?? context.l10n.colourNumber('${i + 1}'),
             child: GestureDetector(
               onTap: () => onSelected(i),
               child: AnimatedContainer(
@@ -309,7 +357,8 @@ class InkListRow extends StatelessWidget {
     this.color,
   });
 
-  final IconData icon;
+  /// An [Icon] or `AppIcon`; sized and tinted here.
+  final Widget icon;
   final String title;
   final String? subtitle;
   final Widget? trailing;
@@ -325,7 +374,7 @@ class InkListRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: color ?? ink.inkBody),
+            IconTheme.merge(data: IconThemeData(size: 22, color: color ?? ink.inkBody), child: icon),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

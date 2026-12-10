@@ -6,6 +6,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../../features/notes/domain/entities/note.dart';
+import '../../l10n/l10n.dart';
 
 class ExportService {
   Future<Uint8List> noteToPdf(Note note) async {
@@ -22,12 +23,12 @@ class ExportService {
         margin: const pw.EdgeInsets.all(40),
         build: (_) => [
           pw.Text(
-            note.title.trim().isEmpty ? 'Untitled note' : note.title,
+            note.title.trim().isEmpty ? L10n.current.untitledNote : note.title,
             style: pw.TextStyle(fontSize: 24, fontWeight: pw.FontWeight.bold),
           ),
           pw.SizedBox(height: 4),
           pw.Text(
-            DateFormat.yMMMd().add_jm().format(note.updatedAt),
+            DateFormat.yMMMd(L10n.current.localeName).add_jm().format(note.updatedAt),
             style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey600),
           ),
           pw.Divider(color: PdfColors.grey300),

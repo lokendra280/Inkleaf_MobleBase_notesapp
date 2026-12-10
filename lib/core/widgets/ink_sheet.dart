@@ -74,7 +74,8 @@ class SheetAction extends StatelessWidget {
     this.indent = 0,
   });
 
-  final IconData icon;
+  /// An [Icon] or `AppIcon`; sized and tinted here.
+  final Widget icon;
   final String label;
   final VoidCallback onTap;
   final String? detail;
@@ -93,7 +94,7 @@ class SheetAction extends StatelessWidget {
         padding: EdgeInsets.fromLTRB(24 + indent, 12, 24, 12),
         child: Row(
           children: [
-            Icon(icon, size: 22, color: iconColor ?? fg),
+            IconTheme.merge(data: IconThemeData(size: 22, color: iconColor ?? fg), child: icon),
             const SizedBox(width: 16),
             Expanded(child: Text(label, style: TextStyle(fontSize: 15, color: fg))),
             if (detail != null) Text(detail!, style: TextStyle(fontSize: 12, color: ink.inkMuted)),

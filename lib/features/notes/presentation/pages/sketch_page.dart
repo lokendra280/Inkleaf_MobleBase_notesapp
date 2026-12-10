@@ -11,6 +11,9 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/common.dart';
 import '../cubit/sketch_cubit.dart';
+import '../sketch/sketch_backgrounds.dart';
+import '../widgets/background_picker_sheet.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Finger-drawing board. Pops with the saved PNG path, or null.
 class SketchPage extends StatelessWidget {
@@ -32,6 +35,28 @@ class _SketchView extends StatefulWidget {
 
 class _SketchViewState extends State<_SketchView> {
   final _boundary = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    // A new sketch starts by choosing its page, like opening a fresh notebook.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _pickBackground(starting: true);
+    });
+  }
+
+  Future<void> _pickBackground({bool starting = false}) async {
+    final cubit = context.read<SketchCubit>();
+    final state = cubit.state;
+    final choice = await showBackgroundPicker(
+      context,
+      currentId: state.backgroundId,
+      landscape: state.landscape,
+      orientationLocked: !state.canChangeOrientation,
+      confirmLabel: starting ? context.l10n.startDrawing : context.l10n.useThisPage,
+    );
+    if (choice != null && !cubit.isClosed) cubit.setBackground(choice.id, landscape: choice.landscape);
+  }
 
   Future<Uint8List> _render() async {
     final boundary = _boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -59,13 +84,15 @@ class _SketchViewState extends State<_SketchView> {
       builder: (context, state) => Scaffold(
         appBar: AppBar(
           leading: const InkBackButton(),
-          title: Text('Sketch', style: AppTheme.serif(size: 20, color: ink.ink)),
+          title: Text(context.l10n.sketch, style: AppTheme.serif(size: 20, color: ink.ink)),
           actions: [
-            BarIconButton(icon: Icons.undo_rounded, tooltip: 'Undo', onPressed: state.canUndo ? cubit.undo : null),
-            BarIconButton(icon: Icons.redo_rounded, tooltip: 'Redo', onPressed: state.canRedo ? cubit.redo : null),
             BarIconButton(
-              icon: Icons.layers_clear_outlined,
-              tooltip: 'Clear',
+                icon: const Icon(Icons.undo_rounded), tooltip: context.l10n.undo, onPressed: state.canUndo ? cubit.undo : null),
+            BarIconButton(
+                icon: const Icon(Icons.redo_rounded), tooltip: context.l10n.redo, onPressed: state.canRedo ? cubit.redo : null),
+            BarIconButton(
+              icon: const Icon(Icons.layers_clear_outlined),
+              tooltip: context.l10n.clear,
               onPressed: state.isEmpty ? null : cubit.clear,
             ),
             Padding(
@@ -77,7 +104,7 @@ class _SketchViewState extends State<_SketchView> {
                         dimension: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: ink.onAccent),
                       )
-                    : const Text('Done'),
+                    : Text(context.l10n.done),
               ),
             ),
           ],
@@ -89,16 +116,34 @@ class _SketchViewState extends State<_SketchView> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: RepaintBoundary(
-                      key: _boundary,
-                      child: GestureDetector(
-                        onPanStart: (d) => cubit.startStroke(d.localPosition),
-                        onPanUpdate: (d) => cubit.extendStroke(d.localPosition),
-                        child: CustomPaint(
-                          painter: _SketchPainter(state.strokes),
-                          child: const SizedBox.expand(),
+                  child: Center(
+                    child: AspectRatio(
+                      aspectRatio: state.landscape ? 4 / 3 : 3 / 4,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.08),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(20),
+                          child: RepaintBoundary(
+                            key: _boundary,
+                            child: GestureDetector(
+                              onPanStart: (d) => cubit.startStroke(d.localPosition),
+                              onPanUpdate: (d) => cubit.extendStroke(d.localPosition),
+                              child: CustomPaint(
+                                painter: SketchBackgroundPainter(state.background, landscape: state.landscape, labels: context.l10n),
+                                foregroundPainter: _SketchPainter(state.strokes),
+                                child: const SizedBox.expand(),
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -111,23 +156,34 @@ class _SketchViewState extends State<_SketchView> {
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
                   children: [
-                    _ToolButton(
-                      label: 'Eraser',
-                      selected: state.eraser,
-                      onTap: cubit.toggleEraser,
-                      child: Icon(Icons.cleaning_services_outlined, size: 20, color: ink.ink),
+                    RoundIconButton(
+                      tooltip: context.l10n.pageBackground,
+                      onPressed: _pickBackground,
+                      icon: const AppIcon(AppIcons.pageBackground),
                     ),
-                    for (final c in AppPalette.inks)
-                      _ToolButton(
-                        label: 'Ink colour',
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Center(child: Container(width: 1, height: 24, color: ink.line)),
+                    ),
+                    RoundIconButton(
+                      tooltip: context.l10n.eraser,
+                      selected: state.eraser,
+                      onPressed: cubit.toggleEraser,
+                      icon: const Icon(Icons.cleaning_services_outlined),
+                    ),
+                    for (final c in AppPalette.inks) ...[
+                      const SizedBox(width: 8),
+                      RoundIconButton(
+                        tooltip: context.l10n.inkColour,
                         selected: !state.eraser && state.color == c,
-                        onTap: () => cubit.selectColor(c),
-                        child: Container(
+                        onPressed: () => cubit.selectColor(c),
+                        icon: Container(
                           width: 20,
                           height: 20,
                           decoration: BoxDecoration(color: c, shape: BoxShape.circle),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -141,14 +197,14 @@ class _SketchViewState extends State<_SketchView> {
                         value: state.width,
                         min: 1,
                         max: 16,
-                        label: '${state.width.round()} px',
+                        label: context.l10n.strokeWidth('${state.width.round()}'),
                         onChanged: cubit.setWidth,
                       ),
                     ),
                     SizedBox(
                       width: 40,
                       child: Text(
-                        '${state.width.round()} px',
+                        context.l10n.strokeWidth('${state.width.round()}'),
                         textAlign: TextAlign.end,
                         style: TextStyle(fontSize: 12, color: ink.inkMuted),
                       ),
@@ -164,53 +220,19 @@ class _SketchViewState extends State<_SketchView> {
   }
 }
 
-class _ToolButton extends StatelessWidget {
-  const _ToolButton({required this.label, required this.selected, required this.onTap, required this.child});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = context.ink;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Semantics(
-        button: true,
-        selected: selected,
-        label: label,
-        child: GestureDetector(
-          onTap: onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 150),
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? ink.accentSoft : ink.muted,
-              border: Border.all(color: selected ? ink.accent : Colors.transparent, width: 2),
-            ),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _SketchPainter extends CustomPainter {
   _SketchPainter(this.strokes);
   final List<SketchStroke> strokes;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.white);
+    // Ink lives on its own layer so the eraser clears strokes and reveals the
+    // page template underneath instead of painting over it.
+    canvas.saveLayer(Offset.zero & size, Paint());
     for (final s in strokes) {
       final paint = Paint()
-        ..color = s.isEraser ? Colors.white : s.color
+        ..color = s.color
+        ..blendMode = s.isEraser ? BlendMode.clear : BlendMode.srcOver
         ..strokeWidth = s.width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
@@ -227,6 +249,7 @@ class _SketchPainter extends CustomPainter {
       }
       canvas.drawPath(path, paint);
     }
+    canvas.restore();
   }
 
   @override

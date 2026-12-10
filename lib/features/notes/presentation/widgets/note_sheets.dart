@@ -7,12 +7,14 @@ import '../../../../core/utils/date_format.dart';
 import '../../../../core/widgets/ink_sheet.dart';
 import '../../../folders/domain/entities/folder_tree.dart';
 import '../../../folders/presentation/cubit/folders_cubit.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../../l10n/l10n.dart';
 
 Future<int?> showNoteColorSheet(BuildContext context, {required int selected}) {
   final brightness = Theme.of(context).brightness;
   return showInkSheet<int>(
     context: context,
-    title: 'Note colour',
+    title: context.l10n.noteColour,
     builder: (ctx) {
       final ink = ctx.ink;
       return Padding(
@@ -28,7 +30,7 @@ Future<int?> showNoteColorSheet(BuildContext context, {required int selected}) {
               Semantics(
                 button: true,
                 selected: i == selected,
-                label: AppPalette.noteColors[i].name,
+                label: context.l10n.noteColorName(i),
                 excludeSemantics: true,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
@@ -50,7 +52,7 @@ Future<int?> showNoteColorSheet(BuildContext context, {required int selected}) {
                         child: i == selected ? Icon(Icons.check_rounded, size: 20, color: ink.ink) : null,
                       ),
                       const SizedBox(height: 6),
-                      Text(AppPalette.noteColors[i].name, style: TextStyle(fontSize: 11, color: ink.inkMuted)),
+                      Text(context.l10n.noteColorName(i), style: TextStyle(fontSize: 11, color: ink.inkMuted)),
                     ],
                   ),
                 ),
@@ -71,23 +73,23 @@ Future<({DateTime? at})?> showReminderSheet(BuildContext context, {DateTime? cur
 
   return showInkSheet<({DateTime? at})>(
     context: context,
-    title: 'Remind me',
+    title: context.l10n.remindMe,
     builder: (ctx) {
       Widget option(IconData icon, String label, DateTime at) => SheetAction(
-            icon: icon,
+            icon: Icon(icon),
             label: label,
-            detail: reminderLabel(at),
+            detail: reminderLabel(context.l10n, at),
             onTap: () => Navigator.pop(ctx, (at: at)),
           );
 
       return Column(
         children: [
-          if (laterToday.isAfter(now)) option(Icons.wb_twilight_rounded, 'Later today', laterToday),
-          option(Icons.wb_sunny_outlined, 'Tomorrow morning', tomorrow),
-          option(Icons.date_range_outlined, 'Next week', nextMonday),
+          if (laterToday.isAfter(now)) option(Icons.wb_twilight_rounded, context.l10n.laterToday, laterToday),
+          option(Icons.wb_sunny_outlined, context.l10n.tomorrowMorning, tomorrow),
+          option(Icons.date_range_outlined, context.l10n.nextWeek, nextMonday),
           SheetAction(
-            icon: Icons.edit_calendar_outlined,
-            label: 'Pick date & time',
+            icon: const Icon(Icons.edit_calendar_outlined),
+            label: context.l10n.pickDateTime,
             onTap: () async {
               final base = current != null && current.isAfter(now) ? current : now;
               final date = await showDatePicker(
@@ -107,8 +109,8 @@ Future<({DateTime? at})?> showReminderSheet(BuildContext context, {DateTime? cur
           ),
           if (current != null)
             SheetAction(
-              icon: Icons.alarm_off_rounded,
-              label: 'Remove reminder',
+              icon: const Icon(Icons.alarm_off_rounded),
+              label: context.l10n.removeReminder,
               destructive: true,
               onTap: () => Navigator.pop(ctx, (at: null)),
             ),
@@ -124,7 +126,7 @@ Future<({String? id})?> showFolderPicker(BuildContext context, {String? current}
   final tree = folders.flattened();
   return showInkSheet<({String? id})>(
     context: context,
-    title: 'Move to folder',
+    title: context.l10n.moveToFolder,
     maxHeightFactor: 0.75,
     builder: (ctx) {
       final ink = ctx.ink;
@@ -132,21 +134,21 @@ Future<({String? id})?> showFolderPicker(BuildContext context, {String? current}
       return Column(
         children: [
           SheetAction(
-            icon: Icons.inbox_outlined,
-            label: 'No folder',
+            icon: const Icon(Icons.inbox_outlined),
+            label: context.l10n.noFolder,
             trailing: check(current == null),
             onTap: () => Navigator.pop(ctx, (id: null)),
           ),
           for (final (folder, depth) in tree)
             SheetAction(
-              icon: Icons.folder_outlined,
+              icon: const Icon(Icons.folder_outlined),
               iconColor: AppPalette.folderColor(folder.colorIndex),
               label: folder.name,
               indent: depth * 28.0,
               trailing: current == folder.id
                   ? check(true)
                   : folder.isLocked
-                      ? Icon(Icons.lock_outline_rounded, size: 16, color: ink.inkMuted)
+                      ? AppIcon(AppIcons.lock, size: 16, color: ink.inkMuted)
                       : null,
               onTap: () => Navigator.pop(ctx, (id: folder.id)),
             ),
@@ -154,7 +156,7 @@ Future<({String? id})?> showFolderPicker(BuildContext context, {String? current}
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
               child: Text(
-                'No folders yet — create one from the Folders tab.',
+                context.l10n.noFoldersHint,
                 style: TextStyle(color: ink.inkMuted),
               ),
             ),

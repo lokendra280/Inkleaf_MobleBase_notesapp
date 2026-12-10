@@ -12,6 +12,7 @@ class AppSettings extends Equatable {
     this.sort = NoteSort.updated,
     this.appLockEnabled = false,
     this.biometricEnabled = false,
+    this.languageCode = '',
   });
 
   final AppThemeMode themeMode;
@@ -21,6 +22,11 @@ class AppSettings extends Equatable {
   final bool appLockEnabled;
   final bool biometricEnabled;
 
+  /// App language, e.g. `es`; empty follows the device language.
+  final String languageCode;
+
+  bool get followsSystemLanguage => languageCode.isEmpty;
+
   AppSettings copyWith({
     AppThemeMode? themeMode,
     int? accentIndex,
@@ -28,6 +34,7 @@ class AppSettings extends Equatable {
     NoteSort? sort,
     bool? appLockEnabled,
     bool? biometricEnabled,
+    String? languageCode,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -36,9 +43,9 @@ class AppSettings extends Equatable {
         sort: sort ?? this.sort,
         appLockEnabled: appLockEnabled ?? this.appLockEnabled,
         biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+        languageCode: languageCode ?? this.languageCode,
       );
 
   @override
-  List<Object?> get props =>
-      [themeMode, accentIndex, isGridView, sort, appLockEnabled, biometricEnabled];
+  List<Object?> get props => [themeMode, accentIndex, isGridView, sort, appLockEnabled, biometricEnabled, languageCode];
 }

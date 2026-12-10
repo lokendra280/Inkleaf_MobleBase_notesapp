@@ -4,6 +4,7 @@ import '../../folders/domain/entities/folder.dart';
 import '../../folders/domain/entities/folder_tree.dart';
 import '../../notes/domain/entities/note.dart';
 import '../../notes/domain/entities/note_sort.dart';
+import '../../../l10n/l10n.dart';
 
 /// Everything the home tab renders, derived from the notes, folders and
 /// settings state. Pure, so it is computed once per state change and is
@@ -61,9 +62,9 @@ class HomeSections extends Equatable {
 
   bool get isEmpty => pinned.isEmpty && others.isEmpty;
 
-  String get summary => [
-        '$totalNotes ${totalNotes == 1 ? 'note' : 'notes'}',
-        if (dueToday > 0) '$dueToday due today',
+  String summary(AppLocalizations l) => [
+        l.noteCount(totalNotes),
+        if (dueToday > 0) l.dueToday(dueToday),
       ].join(' · ');
 
   @override

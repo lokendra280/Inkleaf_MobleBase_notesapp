@@ -7,6 +7,9 @@ enum PinMode { verify, create }
 
 enum PinStep { enter, confirm, success }
 
+/// Why the last entry was rejected; the page words it in the app's language.
+enum PinError { wrongPin, mismatch }
+
 class PinState extends Equatable {
   const PinState({
     required this.mode,
@@ -20,7 +23,7 @@ class PinState extends Equatable {
   final PinMode mode;
   final PinStep step;
   final String entered;
-  final String? error;
+  final PinError? error;
   final bool biometricAvailable;
 
   /// Bumped on every wrong entry so the view can play a shake once per failure.
@@ -31,7 +34,7 @@ class PinState extends Equatable {
   PinState copyWith({
     PinStep? step,
     String? entered,
-    String? Function()? error,
+    PinError? Function()? error,
     bool? biometricAvailable,
     int? attempt,
   }) =>
@@ -107,7 +110,7 @@ class PinCubit extends Cubit<PinState> {
       if (_verify(pin)) {
         emit(state.copyWith(step: PinStep.success));
       } else {
-        _fail('Wrong PIN. Try again.');
+        _fail(PinError.wrongPin);
       }
       return;
     }
@@ -120,14 +123,14 @@ class PinCubit extends Cubit<PinState> {
       if (!isClosed) emit(state.copyWith(step: PinStep.success));
     } else {
       _firstEntry = null;
-      _fail("PINs didn't match. Start again.", step: PinStep.enter);
+      _fail(PinError.mismatch, step: PinStep.enter);
     }
   }
 
-  void _fail(String message, {PinStep? step}) => emit(state.copyWith(
+  void _fail(PinError reason, {PinStep? step}) => emit(state.copyWith(
         step: step,
         entered: '',
-        error: () => message,
+        error: () => reason,
         attempt: state.attempt + 1,
       ));
 }

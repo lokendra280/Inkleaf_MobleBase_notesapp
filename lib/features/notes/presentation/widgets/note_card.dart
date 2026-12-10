@@ -7,6 +7,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/utils/date_format.dart';
 import '../../domain/entities/note.dart';
+import '../../../../core/widgets/common.dart';
+import '../../../../l10n/l10n.dart';
 
 class NoteCard extends StatelessWidget {
   const NoteCard({
@@ -36,68 +38,63 @@ class NoteCard extends StatelessWidget {
     return Semantics(
       button: true,
       label: [
-        title.isEmpty ? 'Untitled note' : title,
+        title.isEmpty ? context.l10n.untitledNote : title,
         if (locked) 'locked',
         if (note.isPinned) 'pinned',
-        if (note.hasActiveReminder) 'has reminder',
+        if (note.hasActiveReminder) context.l10n.hasReminder,
       ].join(', '),
-      child: Material(
+      child: InkSurface(
         color: bg,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: note.colorIndex == 0 ? BorderSide(color: ink.line) : BorderSide.none,
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (!locked && images.isNotEmpty)
-                Image.file(
-                  File(images.first.path),
-                  height: 120,
-                  fit: BoxFit.cover,
-                  cacheHeight: 360,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (title.isNotEmpty) ...[
-                      ExcludeSemantics(
-                        child: Text(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTheme.serif(size: 16, color: ink.ink, height: 1.25),
-                        ),
-                      ),
-                      const SizedBox(height: 7),
-                    ],
-                    if (locked)
-                      const _LockedBody()
-                    else if (note.type == NoteType.checklist)
-                      _ChecklistPreview(note: note)
-                    else if (note.plainText.trim().isNotEmpty)
-                      Text(
-                        note.plainText.trim(),
-                        maxLines: 7,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 13, height: 1.45, color: ink.inkBody),
-                      ),
-                    const SizedBox(height: 8),
-                    _Meta(note: note, folderName: folderName),
-                  ],
-                ),
+        radius: 20,
+        border: note.colorIndex == 0 ? BorderSide(color: ink.line) : null,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (!locked && images.isNotEmpty)
+              Image.file(
+                File(images.first.path),
+                height: 120,
+                fit: BoxFit.cover,
+                cacheHeight: 360,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
-            ],
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (title.isNotEmpty) ...[
+                    ExcludeSemantics(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTheme.serif(size: 16, color: ink.ink, height: 1.25),
+                      ),
+                    ),
+                    const SizedBox(height: 7),
+                  ],
+                  if (locked)
+                    const _LockedBody()
+                  else if (note.type == NoteType.checklist)
+                    _ChecklistPreview(note: note)
+                  else if (note.plainText.trim().isNotEmpty)
+                    Text(
+                      note.plainText.trim(),
+                      maxLines: 7,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, height: 1.45, color: ink.inkBody),
+                    ),
+                  const SizedBox(height: 8),
+                  _Meta(note: note, folderName: folderName),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -116,9 +113,9 @@ class _LockedBody extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Row(
           children: [
-            Icon(Icons.lock_outline_rounded, size: 14, color: ink.inkBody),
+            AppIcon(AppIcons.lock, size: 14, color: ink.inkBody),
             const SizedBox(width: 6),
-            Text('Locked', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink.inkBody)),
+            Text(context.l10n.locked, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink.inkBody)),
           ],
         ),
       ),
@@ -137,8 +134,7 @@ class _DashedBorderPainter extends CustomPainter {
       ..color = color
       ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
-    final path = Path()
-      ..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(0.75));
+    final path = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius)).deflate(0.75));
     for (final metric in path.computeMetrics()) {
       var d = 0.0;
       while (d < metric.length) {
@@ -189,7 +185,7 @@ class _ChecklistPreview extends StatelessWidget {
         if (items.length > 5)
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Text('+${items.length - 5} more', style: TextStyle(fontSize: 12, color: ink.inkMuted)),
+            child: Text(context.l10n.moreItems('${items.length - 5}'), style: TextStyle(fontSize: 12, color: ink.inkMuted)),
           ),
         if (items.isNotEmpty) ...[
           const SizedBox(height: 7),
@@ -231,7 +227,7 @@ class ProgressLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     return Semantics(
-      value: '${(value * 100).round()}% done',
+      value: context.l10n.percentDone('${(value * 100).round()}'),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(2),
         child: LinearProgressIndicator(
@@ -253,20 +249,21 @@ class _Meta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.ink.inkMuted;
-    final label = folderName == null ? friendlyDate(note.updatedAt) : '${friendlyDate(note.updatedAt)} · $folderName';
+    final date = friendlyDate(context.l10n, note.updatedAt);
+    final label = folderName == null ? date : '$date · $folderName';
     return Row(
       children: [
         Expanded(
           child: Text(label, style: TextStyle(fontSize: 11, color: color), overflow: TextOverflow.ellipsis),
         ),
-        if (note.attachments.isNotEmpty) Icon(Icons.attach_file_rounded, size: 13, color: color),
+        if (note.attachments.isNotEmpty) AppIcon(AppIcons.attach, size: 13, color: color),
         if (note.hasActiveReminder) ...[
           const SizedBox(width: 4),
-          Icon(Icons.alarm_rounded, size: 13, color: color),
+          AppIcon(AppIcons.reminder, size: 13, color: color),
         ],
         if (note.isPinned) ...[
           const SizedBox(width: 4),
-          Icon(Icons.push_pin_outlined, size: 13, color: color),
+          AppIcon(AppIcons.pin, size: 13, color: color),
         ],
       ],
     );

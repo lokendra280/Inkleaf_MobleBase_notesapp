@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Google sign-in, profile photos and update checks. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Inkleaf"
         android:name="${applicationName}"

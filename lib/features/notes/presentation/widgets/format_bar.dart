@@ -3,6 +3,7 @@ import 'package:flutter_quill/flutter_quill.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/ink_colors.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Text colours offered by the toolbar. Mid-tones, so they stay readable
 /// on every note colour in both light and dark mode.
@@ -58,19 +59,19 @@ class FormatBar extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       _FormatButton(
-                        label: 'Bold',
+                        label: context.l10n.bold,
                         active: has(Attribute.bold),
                         onTap: () => toggle(Attribute.bold, has(Attribute.bold)),
                         child: const Text('B', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
                       ),
                       _FormatButton(
-                        label: 'Italic',
+                        label: context.l10n.italic,
                         active: has(Attribute.italic),
                         onTap: () => toggle(Attribute.italic, has(Attribute.italic)),
                         child: Text('I', style: AppTheme.serif(size: 17).copyWith(fontStyle: FontStyle.italic)),
                       ),
                       _FormatButton(
-                        label: 'Underline',
+                        label: context.l10n.underline,
                         active: has(Attribute.underline),
                         onTap: () => toggle(Attribute.underline, has(Attribute.underline)),
                         child: const Text('U', style: TextStyle(fontSize: 16, decoration: TextDecoration.underline)),
@@ -88,19 +89,19 @@ class FormatBar extends StatelessWidget {
                         onSelected: (c) => controller.formatSelection(ColorAttribute(c == null ? null : _toHex(c))),
                       ),
                       _FormatButton(
-                        label: 'Bulleted list',
+                        label: context.l10n.bulletedList,
                         active: list == Attribute.ul.value,
                         onTap: () => toggle(Attribute.ul, list == Attribute.ul.value),
                         child: const Icon(Icons.format_list_bulleted_rounded, size: 20),
                       ),
                       _FormatButton(
-                        label: 'Checklist',
+                        label: context.l10n.checklist,
                         active: list == 'unchecked' || list == 'checked',
                         onTap: () => toggle(Attribute.unchecked, list == 'unchecked' || list == 'checked'),
                         child: const Icon(Icons.check_box_outlined, size: 20),
                       ),
                       _FormatButton(
-                        label: 'Undo',
+                        label: context.l10n.undo,
                         enabled: controller.hasUndo,
                         onTap: controller.hasUndo ? controller.undo : null,
                         child: const Icon(Icons.undo_rounded, size: 20),
@@ -188,17 +189,17 @@ class _SizeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     return PopupMenuButton<_TextSize>(
-      tooltip: 'Text size',
+      tooltip: context.l10n.textSize,
       initialValue: current,
       onSelected: onSelected,
       position: PopupMenuPosition.over,
       itemBuilder: (_) => [
-        PopupMenuItem(value: _TextSize.title, child: Text('Title', style: AppTheme.serif(size: 22, color: ink.ink))),
-        PopupMenuItem(value: _TextSize.heading, child: Text('Heading', style: AppTheme.serif(size: 18, color: ink.ink))),
-        PopupMenuItem(value: _TextSize.body, child: Text('Body text', style: TextStyle(fontSize: 15, color: ink.ink))),
+        PopupMenuItem(value: _TextSize.title, child: Text(context.l10n.textStyleTitle, style: AppTheme.serif(size: 22, color: ink.ink))),
+        PopupMenuItem(value: _TextSize.heading, child: Text(context.l10n.textStyleHeading, style: AppTheme.serif(size: 18, color: ink.ink))),
+        PopupMenuItem(value: _TextSize.body, child: Text(context.l10n.textStyleBody, style: TextStyle(fontSize: 15, color: ink.ink))),
       ],
       child: _FormatButton(
-        label: 'Text size',
+        label: context.l10n.textSize,
         active: current != _TextSize.body,
         child: const Text('Aa', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
       ),
@@ -221,7 +222,7 @@ class _ColorButton extends StatelessWidget {
         Container(width: size, height: size, decoration: BoxDecoration(color: c, shape: BoxShape.circle));
 
     return PopupMenuButton<int>(
-      tooltip: 'Text colour',
+      tooltip: context.l10n.textColour,
       position: PopupMenuPosition.over,
       onSelected: (i) => onSelected(i < 0 ? null : _textColors[i].$2),
       itemBuilder: (_) => [
@@ -234,17 +235,17 @@ class _ColorButton extends StatelessWidget {
               decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ink.inkMuted, width: 2)),
             ),
             const SizedBox(width: 12),
-            const Text('Default'),
+            Text(context.l10n.defaultColour),
           ]),
         ),
         for (var i = 0; i < _textColors.length; i++)
           PopupMenuItem(
             value: i,
-            child: Row(children: [dot(_textColors[i].$2), const SizedBox(width: 12), Text(_textColors[i].$1)]),
+            child: Row(children: [dot(_textColors[i].$2), const SizedBox(width: 12), Text(context.l10n.textColorName(_textColors[i].$1))]),
           ),
       ],
       child: _FormatButton(
-        label: 'Text colour',
+        label: context.l10n.textColour,
         child: dot(current ?? _textColors.first.$2),
       ),
     );

@@ -10,6 +10,7 @@ import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/common.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../cubit/pin_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 export '../cubit/pin_cubit.dart' show PinMode;
 
@@ -52,17 +53,23 @@ class _PinView extends StatelessWidget {
   final bool allowCancel;
   final String? title;
 
-  String _title(PinState s) {
-    if (s.isVerify) return 'Enter your PIN';
-    if (s.step == PinStep.confirm) return 'Confirm your PIN';
-    return title ?? 'Create a 4-digit PIN';
+  String _title(AppLocalizations l, PinState s) {
+    if (s.isVerify) return l.enterPin;
+    if (s.step == PinStep.confirm) return l.confirmPin;
+    return title ?? l.createPin;
   }
 
-  String _subtitle(PinState s) {
-    if (s.isVerify) return 'Your notes are protected';
-    if (s.step == PinStep.confirm) return 'Type it once more to be sure';
-    return 'Used for locked notes and folders';
+  String _subtitle(AppLocalizations l, PinState s) {
+    if (s.isVerify) return l.notesProtected;
+    if (s.step == PinStep.confirm) return l.typeItAgain;
+    return l.pinUsage;
   }
+
+  String _error(AppLocalizations l, PinError? e) => switch (e) {
+        PinError.wrongPin => l.wrongPin,
+        PinError.mismatch => l.pinMismatch,
+        null => '',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -86,8 +93,8 @@ class _PinView extends StatelessWidget {
         appBar: allowCancel
             ? AppBar(
                 leading: BarIconButton(
-                  icon: Icons.close_rounded,
-                  tooltip: 'Cancel',
+                  icon: const AppIcon(AppIcons.close),
+                  tooltip: context.l10n.cancel,
                   onPressed: () => Navigator.of(context).pop(false),
                 ),
               )
@@ -106,19 +113,19 @@ class _PinView extends StatelessWidget {
                         width: 72,
                         height: 72,
                         decoration: BoxDecoration(color: ink.accentSoft, shape: BoxShape.circle),
-                        child: Icon(Icons.lock_outline_rounded, size: 32, color: ink.onAccentSoft),
+                        child: AppIcon(AppIcons.lock, size: 32, color: ink.onAccentSoft),
                       ),
                       const SizedBox(height: 20),
-                      Text(_title(state), style: AppTheme.serif(size: 24, color: ink.ink)),
+                      Text(_title(context.l10n, state), style: AppTheme.serif(size: 24, color: ink.ink)),
                       const SizedBox(height: 6),
-                      Text(_subtitle(state), style: TextStyle(fontSize: 14, color: ink.inkMuted)),
+                      Text(_subtitle(context.l10n, state), style: TextStyle(fontSize: 14, color: ink.inkMuted)),
                       const SizedBox(height: 28),
                       _Dots(filled: state.entered.length, attempt: state.attempt),
                       SizedBox(
                         height: 44,
                         child: Center(
                           child: Text(
-                            state.error ?? '',
+                            _error(context.l10n, state.error),
                             style: TextStyle(color: ink.danger, fontWeight: FontWeight.w500),
                           ),
                         ),
@@ -155,7 +162,7 @@ class _Dots extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     return Semantics(
-      label: '$filled of ${PinCubit.length} digits entered',
+      label: context.l10n.pinDigitsEntered('$filled', '${PinCubit.length}'),
       child: TweenAnimationBuilder<double>(
         key: ValueKey(attempt),
         tween: Tween(begin: attempt == 0 ? 1 : 0, end: 1),
@@ -238,14 +245,14 @@ class _Keypad extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             key(
-              label: 'Unlock with biometrics',
+              label: context.l10n.unlockWithBiometrics,
               onTap: onBiometric,
               accent: true,
-              child: Icon(Icons.fingerprint_rounded, size: 30, color: ink.onAccentSoft),
+              child: AppIcon(AppIcons.fingerprint, size: 30, color: ink.onAccentSoft),
             ),
             digit('0'),
             key(
-              label: 'Delete',
+              label: context.l10n.delete,
               onTap: onBackspace,
               child: Icon(Icons.backspace_outlined, size: 24, color: ink.ink),
             ),

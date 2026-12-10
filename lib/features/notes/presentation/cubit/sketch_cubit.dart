@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/services/file_storage.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../sketch/sketch_backgrounds.dart';
 
 class SketchStroke extends Equatable {
   const SketchStroke({required this.color, required this.width, required this.points, this.isEraser = false});
@@ -15,8 +16,7 @@ class SketchStroke extends Equatable {
   final List<Offset> points;
   final bool isEraser;
 
-  SketchStroke extend(Offset p) =>
-      SketchStroke(color: color, width: width, points: [...points, p], isEraser: isEraser);
+  SketchStroke extend(Offset p) => SketchStroke(color: color, width: width, points: [...points, p], isEraser: isEraser);
 
   @override
   List<Object?> get props => [color, width, points, isEraser];
@@ -32,6 +32,8 @@ class SketchState extends Equatable {
     this.width = 4,
     this.eraser = false,
     this.status = SketchStatus.drawing,
+    this.backgroundId = SketchBackgrounds.blankId,
+    this.landscape = false,
   });
 
   final List<SketchStroke> strokes;
@@ -40,6 +42,15 @@ class SketchState extends Equatable {
   final double width;
   final bool eraser;
   final SketchStatus status;
+
+  /// The page template under the ink; see [SketchBackgrounds].
+  final String backgroundId;
+  final bool landscape;
+
+  SketchBackground get background => SketchBackgrounds.byId(backgroundId);
+
+  /// Orientation is fixed once there's ink, since strokes are laid out for it.
+  bool get canChangeOrientation => strokes.isEmpty && redo.isEmpty;
 
   bool get canUndo => strokes.isNotEmpty;
   bool get canRedo => redo.isNotEmpty;
@@ -52,6 +63,8 @@ class SketchState extends Equatable {
     double? width,
     bool? eraser,
     SketchStatus? status,
+    String? backgroundId,
+    bool? landscape,
   }) =>
       SketchState(
         strokes: strokes ?? this.strokes,
@@ -60,10 +73,12 @@ class SketchState extends Equatable {
         width: width ?? this.width,
         eraser: eraser ?? this.eraser,
         status: status ?? this.status,
+        backgroundId: backgroundId ?? this.backgroundId,
+        landscape: landscape ?? this.landscape,
       );
 
   @override
-  List<Object?> get props => [strokes, redo, color, width, eraser, status];
+  List<Object?> get props => [strokes, redo, color, width, eraser, status, backgroundId, landscape];
 }
 
 /// Owns the sketch: strokes, undo/redo history and the active tool.
@@ -112,6 +127,13 @@ class SketchCubit extends Cubit<SketchState> {
     if (state.isEmpty) return;
     emit(state.copyWith(strokes: const [], redo: [...state.redo, ...state.strokes.reversed]));
   }
+
+  /// Switches the page template. The orientation only changes while the
+  /// canvas is untouched.
+  void setBackground(String id, {required bool landscape}) => emit(state.copyWith(
+        backgroundId: id,
+        landscape: state.canChangeOrientation ? landscape : state.landscape,
+      ));
 
   void selectColor(Color color) => emit(state.copyWith(color: color, eraser: false));
   void toggleEraser() => emit(state.copyWith(eraser: !state.eraser));

@@ -4,14 +4,17 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../../features/notes/domain/services/reminder_scheduler.dart';
 import '../utils/id.dart';
+import '../../l10n/l10n.dart';
 
 class NotificationService implements ReminderScheduler {
   final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
-  static const _channel = AndroidNotificationDetails(
+  // A getter so the channel is named in the app's language when Android
+  // first creates it.
+  static AndroidNotificationDetails get _channel => AndroidNotificationDetails(
     'inkleaf_reminders',
-    'Note reminders',
-    channelDescription: 'Reminders you set on notes and checklists',
+    L10n.current.reminderChannelName,
+    channelDescription: L10n.current.reminderChannelDescription,
     importance: Importance.high,
     priority: Priority.high,
   );
@@ -47,16 +50,18 @@ class NotificationService implements ReminderScheduler {
     required String title,
     required String body,
     required DateTime at,
+    bool isLocked = false,
   }) async {
+    final l = L10n.current;
     // Converting to UTC keeps the absolute instant correct without
     // needing the device's IANA zone name.
     final when = tz.TZDateTime.from(at, tz.UTC);
     await _plugin.zonedSchedule(
       stableHash(noteId),
-      title,
-      body,
+      title.isEmpty ? l.reminderFallbackTitle : title,
+      isLocked ? l.reminderLockedBody : (body.isEmpty ? l.reminderEmptyBody : body),
       when,
-      const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
+      NotificationDetails(android: _channel, iOS: const DarwinNotificationDetails()),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
       payload: noteId,
     );

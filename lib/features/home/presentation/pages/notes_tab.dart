@@ -17,6 +17,8 @@ import '../../../security/presentation/widgets/lock_gate.dart';
 import '../../../settings/presentation/cubit/settings_cubit.dart';
 import '../../../settings/presentation/widgets/sort_sheet.dart';
 import '../home_sections.dart';
+import '../../../sticky/presentation/pages/sticky_board_page.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Keeps centred states (empty, loading, error) clear of the floating nav bar
 /// and Write button, which the page body extends behind.
@@ -47,7 +49,7 @@ class NotesTab extends StatelessWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           slivers: [
-            SliverToBoxAdapter(child: _Header(summary: sections.summary, isGrid: isGrid, sort: sort)),
+            SliverToBoxAdapter(child: _Header(summary: sections.summary(context.l10n), isGrid: isGrid, sort: sort)),
             SliverToBoxAdapter(
               child: _FolderChips(folders: sections.topFolders, selected: sections.activeFolderId),
             ),
@@ -62,9 +64,9 @@ class NotesTab extends StatelessWidget {
                 child: Padding(
                   padding: _clearOfNav,
                   child: EmptyState(
-                    icon: Icons.cloud_off_outlined,
-                    title: "Couldn't open your notes",
-                    message: notesState.error ?? 'Pull down to try again.',
+                    icon: const Icon(Icons.cloud_off_outlined),
+                    title: context.l10n.notesErrorTitle,
+                    message: context.l10n.notesErrorMessage,
                   ),
                 ),
               )
@@ -74,22 +76,24 @@ class NotesTab extends StatelessWidget {
                 child: Padding(
                   padding: _clearOfNav,
                   child: EmptyState(
-                    icon: Icons.eco_outlined,
-                    title: sections.activeFolderId == null ? 'A fresh page' : 'Nothing here yet',
+                    icon: const Icon(Icons.eco_outlined),
+                    title: sections.activeFolderId == null
+                        ? context.l10n.homeEmptyTitle
+                        : context.l10n.folderFilterEmptyTitle,
                     message: sections.activeFolderId == null
-                        ? 'Tap Write to capture a note, a checklist or a quick sketch.'
-                        : 'Notes you move into this folder will show up here.',
+                        ? context.l10n.homeEmptyMessage
+                        : context.l10n.folderFilterEmptyMessage,
                   ),
                 ),
               )
             else ...[
               if (sections.pinned.isNotEmpty) ...[
-                const SliverToBoxAdapter(child: SectionLabel('Pinned')),
+                SliverToBoxAdapter(child: SectionLabel(context.l10n.pinned)),
                 NotesSliver(notes: sections.pinned, isGrid: isGrid, lockedFolderIds: sections.lockedFolderIds),
               ],
               if (sections.others.isNotEmpty) ...[
                 SliverToBoxAdapter(
-                  child: SectionLabel(sections.pinned.isEmpty ? 'All notes' : 'Everything else'),
+                  child: SectionLabel(sections.pinned.isEmpty ? context.l10n.allNotes : context.l10n.everythingElse),
                 ),
                 NotesSliver(notes: sections.others, isGrid: isGrid, lockedFolderIds: sections.lockedFolderIds),
               ],
@@ -125,12 +129,16 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  greeting().toUpperCase(),
+                  greeting(context.l10n).toUpperCase(),
                   style: TextStyle(fontSize: 11, letterSpacing: 1.6, fontWeight: FontWeight.w700, color: ink.accent),
                 ),
                 Semantics(
                   header: true,
-                  child: Text('Inkleaf', style: AppTheme.serif(size: 34, color: ink.ink, height: 1.1)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text('Inkleaf', style: AppTheme.serif(size: 34, color: ink.ink, height: 1.1)),
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(summary, style: TextStyle(fontSize: 13, color: ink.inkMuted)),
@@ -138,20 +146,26 @@ class _Header extends StatelessWidget {
             ),
           ),
           RoundIconButton(
-            icon: Icons.search_rounded,
-            tooltip: 'Search',
+            icon: const Icon(Icons.sticky_note_2_outlined),
+            tooltip: context.l10n.stickyBoard,
+            onPressed: () => StickyBoardPage.open(context),
+          ),
+          const SizedBox(width: 8),
+          RoundIconButton(
+            icon: const AppIcon(AppIcons.search),
+            tooltip: context.l10n.search,
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SearchPage())),
           ),
           const SizedBox(width: 8),
           RoundIconButton(
-            icon: isGrid ? Icons.view_agenda_outlined : Icons.grid_view_rounded,
-            tooltip: isGrid ? 'Show as list' : 'Show as grid',
+            icon: isGrid ? const Icon(Icons.view_agenda_outlined) : const AppIcon(AppIcons.grid),
+            tooltip: isGrid ? context.l10n.showAsList : context.l10n.showAsGrid,
             onPressed: settings.toggleGrid,
           ),
           const SizedBox(width: 8),
           RoundIconButton(
-            icon: Icons.swap_vert_rounded,
-            tooltip: 'Sort · ${sort.label}',
+            icon: const AppIcon(AppIcons.sort),
+            tooltip: context.l10n.sortTooltip(context.l10n.sortLabel(sort)),
             onPressed: () => showSortSheet(context),
           ),
         ],
@@ -170,77 +184,32 @@ class _FolderChips extends StatelessWidget {
   Widget build(BuildContext context) {
     if (folders.isEmpty) return const SizedBox(height: 4);
     final notes = context.read<NotesCubit>();
+    final pills = [
+      InkPill(label: context.l10n.all, selected: selected == null, onTap: () => notes.filterByFolder(null)),
+      for (final f in folders)
+        InkPill(
+          label: f.name,
+          dot: AppPalette.folderColor(f.colorIndex),
+          trailingIcon: f.isLocked ? const AppIcon(AppIcons.lock) : null,
+          selected: selected == f.id,
+          onTap: () async {
+            if (selected == f.id) {
+              notes.filterByFolder(null);
+              return;
+            }
+            if (f.isLocked && !await LockGate.unlock(context)) return;
+            notes.filterByFolder(f.id);
+          },
+        ),
+    ];
     return SizedBox(
       height: 52,
-      child: ListView(
+      child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-        children: [
-          _Pill(label: 'All', selected: selected == null, onTap: () => notes.filterByFolder(null)),
-          for (final f in folders)
-            _Pill(
-              label: f.name,
-              dot: AppPalette.folderColor(f.colorIndex),
-              locked: f.isLocked,
-              selected: selected == f.id,
-              onTap: () async {
-                if (selected == f.id) {
-                  notes.filterByFolder(null);
-                  return;
-                }
-                if (f.isLocked && !await LockGate.unlock(context)) return;
-                notes.filterByFolder(f.id);
-              },
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.selected, required this.onTap, this.dot, this.locked = false});
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  final Color? dot;
-  final bool locked;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = context.ink;
-    final fg = selected ? ink.onAccent : ink.ink;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: Semantics(
-        selected: selected,
-        button: true,
-        child: Material(
-          color: selected ? ink.accent : ink.muted,
-          borderRadius: BorderRadius.circular(18),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(18),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (dot != null) ...[
-                    Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(label, style: TextStyle(fontSize: 13, color: fg, fontWeight: FontWeight.w700)),
-                  if (locked) ...[
-                    const SizedBox(width: 6),
-                    Icon(Icons.lock_outline_rounded, size: 12, color: fg),
-                  ],
-                ],
-              ),
-            ),
-          ),
-        ),
+        itemCount: pills.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (_, i) => pills[i],
       ),
     );
   }

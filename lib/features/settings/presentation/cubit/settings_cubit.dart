@@ -16,6 +16,9 @@ class SettingsCubit extends Cubit<AppSettings> {
   void setAppLock(bool enabled) => _update(state.copyWith(appLockEnabled: enabled));
   void setBiometric(bool enabled) => _update(state.copyWith(biometricEnabled: enabled));
 
+  /// Empty [code] follows the device language.
+  void setLanguage(String code) => _update(state.copyWith(languageCode: code));
+
   void _update(AppSettings next) {
     emit(next);
     _repo.save(next);

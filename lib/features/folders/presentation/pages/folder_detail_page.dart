@@ -13,6 +13,7 @@ import '../../domain/entities/folder_tree.dart';
 import '../cubit/folders_cubit.dart';
 import '../widgets/folder_dialogs.dart';
 import 'folders_page.dart';
+import '../../../../l10n/l10n.dart';
 
 class FolderDetailPage extends StatelessWidget {
   const FolderDetailPage({super.key, required this.folderId});
@@ -57,13 +58,13 @@ class FolderDetailPage extends StatelessWidget {
         ),
         actions: [
           BarIconButton(
-            tooltip: 'New sub-folder',
-            icon: Icons.create_new_folder_outlined,
+            tooltip: context.l10n.newSubfolder,
+            icon: const Icon(Icons.create_new_folder_outlined),
             onPressed: () => createFolder(context, parentId: folder.id),
           ),
           BarIconButton(
-            tooltip: 'Folder options',
-            icon: Icons.more_vert_rounded,
+            tooltip: context.l10n.folderOptions,
+            icon: const AppIcon(AppIcons.more),
             onPressed: () async {
               final deleted = await showFolderActions(context, folder);
               if (deleted && context.mounted) Navigator.of(context).pop();
@@ -73,10 +74,10 @@ class FolderDetailPage extends StatelessWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton(
-        tooltip: 'New note here',
+        tooltip: context.l10n.newNoteHere,
         heroTag: 'folder-new-note',
         onPressed: () => showComposerSheet(context, folderId: folder.id),
-        child: const Icon(Icons.edit_outlined),
+        child: const AppIcon(AppIcons.notes),
       ),
       body: CustomScrollView(
         slivers: [
@@ -88,16 +89,16 @@ class FolderDetailPage extends StatelessWidget {
               ),
             ),
           if (subfolders.isNotEmpty) ...[
-            const SliverToBoxAdapter(child: SectionLabel('Folders')),
+            SliverToBoxAdapter(child: SectionLabel(context.l10n.tabFolders)),
             FolderGridSliver(folders: subfolders, allFolders: all, notes: allNotes),
           ],
-          SliverToBoxAdapter(child: SectionLabel('Notes · ${notes.length}')),
+          SliverToBoxAdapter(child: SectionLabel(context.l10n.sectionWithCount(context.l10n.tabNotes, '${notes.length}'))),
           if (notes.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(32, 24, 32, 32),
                 child: Text(
-                  'Nothing in ${folder.name} yet.\nTap the pen to write the first note.',
+                  context.l10n.folderEmptyMessage(folder.name),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, height: 1.5, color: ink.inkMuted),
                 ),

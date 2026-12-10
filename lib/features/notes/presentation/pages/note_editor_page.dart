@@ -32,6 +32,7 @@ import '../widgets/checklist_editor.dart';
 import '../widgets/format_bar.dart';
 import '../widgets/note_sheets.dart';
 import 'sketch_page.dart';
+import '../../../../l10n/l10n.dart';
 
 class NoteEditorPage extends StatelessWidget {
   const NoteEditorPage({super.key, this.startWithSketch = false});
@@ -39,16 +40,20 @@ class NoteEditorPage extends StatelessWidget {
   final bool startWithSketch;
 
   /// Opens an existing [note] or creates a new one, then refreshes the library.
+  ///
+  /// Pass [draft] to start a new note from a prepared value (e.g. a sticky
+  /// whose id and colour are chosen up front). Like any new note, it is only
+  /// saved if the user writes something.
   static Future<void> open(
     BuildContext context, {
     Note? note,
+    Note? draft,
     NoteType type = NoteType.text,
     String? folderId,
     DateTime? reminderAt,
     bool startWithSketch = false,
   }) async {
-    final initial = note ??
-        Note.create(id: newId(), type: type, folderId: folderId, reminderAt: reminderAt);
+    final initial = note ?? draft ?? Note.create(id: newId(), type: type, folderId: folderId, reminderAt: reminderAt);
     final notesCubit = context.read<NotesCubit>();
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -158,7 +163,7 @@ class _EditorViewState extends State<_EditorView> {
     if (path == null) return;
     _cubit.edit((n) => n.copyWith(attachments: [
           ...n.attachments,
-          Attachment(id: newId(), path: path, kind: AttachmentKind.drawing, name: 'Sketch'),
+          Attachment(id: newId(), path: path, kind: AttachmentKind.drawing, name: context.l10n.sketch),
         ]));
   }
 
@@ -168,7 +173,7 @@ class _EditorViewState extends State<_EditorView> {
       case _MenuAction.lock:
         if (!note.isLocked && !await LockGate.ensurePin(context)) return;
         _cubit.edit((n) => n.copyWith(isLocked: !n.isLocked));
-        if (mounted) showSnack(context, note.isLocked ? 'Note unlocked' : 'Note locked');
+        if (mounted) showSnack(context, note.isLocked ? context.l10n.noteUnlockedSnack : context.l10n.noteLockedSnack);
       case _MenuAction.folder:
         final choice = await showFolderPicker(context, current: note.folderId);
         if (choice != null) _cubit.edit((n) => n.copyWith(folderId: () => choice.id));
@@ -198,7 +203,7 @@ class _EditorViewState extends State<_EditorView> {
         final text = [shared.title.trim(), body].where((s) => s.isNotEmpty).join('\n\n');
         final files = shared.visualAttachments.map((a) => XFile(a.path)).toList();
         if (text.isEmpty && files.isEmpty) {
-          if (mounted) showSnack(context, 'Nothing to share yet');
+          if (mounted) showSnack(context, context.l10n.nothingToShare);
           return;
         }
         await SharePlus.instance.share(ShareParams(
@@ -255,7 +260,7 @@ class _EditorViewState extends State<_EditorView> {
   Widget build(BuildContext context) {
     return BlocConsumer<NoteEditorCubit, NoteEditorState>(
       listenWhen: (a, b) => b.error != null && a.error != b.error,
-      listener: (context, state) => showSnack(context, "Couldn't save: ${state.error}"),
+      listener: (context, state) => showSnack(context, context.l10n.couldNotSave('${state.error}')),
       builder: (context, state) {
         final note = state.note;
         final ink = context.ink;
@@ -265,7 +270,7 @@ class _EditorViewState extends State<_EditorView> {
         final caption = Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
           child: Text(
-            state.isNew ? 'New note' : 'Edited ${friendlyDate(note.updatedAt)}',
+            state.isNew ? context.l10n.newNote : context.l10n.editedAt(friendlyDate(context.l10n, note.updatedAt)),
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 11, color: ink.inkMuted),
           ),
@@ -282,9 +287,8 @@ class _EditorViewState extends State<_EditorView> {
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
                 style: AppTheme.serif(size: 28, color: ink.ink, height: 1.15),
-                decoration: InputDecoration.collapsed(
-                  hintText: 'Title',
-                  filled: false,
+                decoration: bareInputDecoration(
+                  hintText: context.l10n.titleHint,
                   hintStyle: AppTheme.serif(size: 28, color: ink.inkMuted.withValues(alpha: 0.6), height: 1.15),
                 ),
               ),
@@ -325,16 +329,19 @@ class _EditorViewState extends State<_EditorView> {
                 leading: const InkBackButton(),
                 actions: [
                   BarIconButton(
-                    tooltip: note.isPinned ? 'Unpin' : 'Pin',
-                    icon: note.isPinned ? Icons.push_pin_rounded : Icons.push_pin_outlined,
+                    tooltip: note.isPinned ? context.l10n.unpin : context.l10n.pin,
+                    icon: const AppIcon(AppIcons.pin),
+                    // One glyph for both states: the accent colour marks it as on.
+                    color: note.isPinned ? ink.accent : null,
                     onPressed: () => _cubit.edit((n) => n.copyWith(isPinned: !n.isPinned)),
                   ),
                   BarIconButton(
-                    tooltip: 'Reminder',
-                    icon: note.hasActiveReminder ? Icons.alarm_on_rounded : Icons.alarm_outlined,
+                    tooltip: context.l10n.reminder,
+                    icon: const AppIcon(AppIcons.reminder),
+                    color: note.hasActiveReminder ? ink.accent : null,
                     onPressed: _pickReminder,
                   ),
-                  BarIconButton(tooltip: 'Note colour', icon: Icons.palette_outlined, onPressed: _pickColor),
+                  BarIconButton(tooltip: context.l10n.noteColour, icon: const Icon(Icons.palette_outlined), onPressed: _pickColor),
                   _MoreMenu(note: note, onSelected: _onMenu),
                   const SizedBox(width: 4),
                 ],
@@ -348,7 +355,7 @@ class _EditorViewState extends State<_EditorView> {
                           child: QuillEditor.basic(
                             controller: _quill,
                             config: QuillEditorConfig(
-                              placeholder: 'Start writing…',
+                              placeholder: context.l10n.startWriting,
                               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                               customStyles: _editorStyles(context),
                             ),
@@ -385,13 +392,13 @@ class _MoreMenu extends StatelessWidget {
   final Note note;
   final ValueChanged<_MenuAction> onSelected;
 
-  PopupMenuItem<_MenuAction> _item(BuildContext context, _MenuAction value, IconData icon, String label,
+  PopupMenuItem<_MenuAction> _item(BuildContext context, _MenuAction value, Widget icon, String label,
           {bool destructive = false}) {
     final color = destructive ? context.ink.danger : context.ink.ink;
     return PopupMenuItem(
       value: value,
       child: Row(children: [
-        Icon(icon, size: 20, color: color),
+        IconTheme.merge(data: IconThemeData(size: 20, color: color), child: icon),
         const SizedBox(width: 14),
         Text(label, style: TextStyle(color: color)),
       ]),
@@ -400,23 +407,23 @@ class _MoreMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => PopupMenuButton<_MenuAction>(
-        tooltip: 'More options',
-        icon: Icon(Icons.more_vert_rounded, color: context.ink.ink),
+        tooltip: context.l10n.moreOptions,
+        icon: AppIcon(AppIcons.more, color: context.ink.ink),
         onSelected: onSelected,
         itemBuilder: (context) => [
-          _item(context, _MenuAction.lock, note.isLocked ? Icons.lock_open_rounded : Icons.lock_outline_rounded,
-              note.isLocked ? 'Unlock note' : 'Lock note'),
-          _item(context, _MenuAction.folder, Icons.drive_file_move_outline, 'Move to folder'),
+          _item(context, _MenuAction.lock, note.isLocked ? const Icon(Icons.lock_open_rounded) : const AppIcon(AppIcons.lock),
+              note.isLocked ? context.l10n.unlockNote : context.l10n.lockNote),
+          _item(context, _MenuAction.folder, const AppIcon(AppIcons.moveToFolder), context.l10n.moveToFolder),
           const PopupMenuDivider(),
-          _item(context, _MenuAction.gallery, Icons.photo_outlined, 'Add photo'),
-          _item(context, _MenuAction.camera, Icons.photo_camera_outlined, 'Take photo'),
-          _item(context, _MenuAction.sketch, Icons.draw_outlined, 'Add sketch'),
-          _item(context, _MenuAction.audio, Icons.music_note_outlined, 'Attach audio'),
-          _item(context, _MenuAction.file, Icons.attach_file_rounded, 'Attach file'),
+          _item(context, _MenuAction.gallery, const Icon(Icons.photo_outlined), context.l10n.addPhoto),
+          _item(context, _MenuAction.camera, const AppIcon(AppIcons.camera), context.l10n.takePhoto),
+          _item(context, _MenuAction.sketch, const Icon(Icons.draw_outlined), context.l10n.addSketch),
+          _item(context, _MenuAction.audio, const AppIcon(AppIcons.audio), context.l10n.attachAudio),
+          _item(context, _MenuAction.file, const AppIcon(AppIcons.attach), context.l10n.attachFile),
           const PopupMenuDivider(),
-          _item(context, _MenuAction.share, Icons.ios_share_rounded, 'Share'),
-          _item(context, _MenuAction.pdf, Icons.picture_as_pdf_outlined, 'Export as PDF'),
-          _item(context, _MenuAction.delete, Icons.delete_outline_rounded, 'Move to trash', destructive: true),
+          _item(context, _MenuAction.share, const Icon(Icons.ios_share_rounded), context.l10n.share),
+          _item(context, _MenuAction.pdf, const Icon(Icons.picture_as_pdf_outlined), context.l10n.exportPdf),
+          _item(context, _MenuAction.delete, const AppIcon(AppIcons.trash), context.l10n.moveToTrash, destructive: true),
         ],
       );
 }
@@ -442,18 +449,18 @@ class _MetaChips extends StatelessWidget {
 
     final chips = <Widget>[
       if (folderPath != null)
-        MetaChip(icon: Icons.folder_outlined, label: folderPath!, onTap: onFolderTap),
+        MetaChip(icon: const Icon(Icons.folder_outlined), label: folderPath!, onTap: onFolderTap),
       if (reminder != null)
         MetaChip(
-          icon: note.hasActiveReminder ? Icons.alarm_rounded : Icons.alarm_off_rounded,
-          label: reminderLabel(reminder),
+          icon: note.hasActiveReminder ? const AppIcon(AppIcons.reminder) : const Icon(Icons.alarm_off_rounded),
+          label: reminderLabel(context.l10n, reminder),
           onTap: onReminderTap,
           strike: !note.hasActiveReminder,
           // Due today: highlight in the reminder colour.
           background: dueToday ? ink.reminder : null,
           foreground: dueToday ? (context.isDark ? const Color(0xFF2A1405) : Colors.white) : null,
         ),
-      if (note.isLocked) const MetaChip(icon: Icons.lock_outline_rounded, label: 'Locked'),
+      if (note.isLocked) MetaChip(icon: const AppIcon(AppIcons.lock), label: context.l10n.locked),
     ];
     if (chips.isEmpty) return const SizedBox.shrink();
     return Padding(

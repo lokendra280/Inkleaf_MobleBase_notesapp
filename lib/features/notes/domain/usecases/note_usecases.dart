@@ -35,9 +35,10 @@ class SaveNote {
       if (note.hasActiveReminder && !note.isDeleted) {
         await _reminders.schedule(
           noteId: note.id,
-          title: note.title.trim().isEmpty ? 'Inkleaf reminder' : note.title.trim(),
-          body: note.isLocked ? 'You have a locked note waiting.' : _excerpt(note.previewText),
+          title: note.title.trim(),
+          body: note.isLocked ? '' : _excerpt(note.previewText),
           at: note.reminderAt!,
+          isLocked: note.isLocked,
         );
       } else {
         await _reminders.cancel(note.id);
@@ -49,7 +50,7 @@ class SaveNote {
 
   String _excerpt(String text) {
     final t = text.trim().replaceAll('\n', ' ');
-    if (t.isEmpty) return 'Tap to open your note';
+    if (t.isEmpty) return '';
     return t.length > 120 ? '${t.substring(0, 117)}…' : t;
   }
 }

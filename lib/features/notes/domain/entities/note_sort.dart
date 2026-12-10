@@ -1,13 +1,11 @@
 import 'note.dart';
 
+/// Display names live in `l10n.dart` (`sortLabel`).
 enum NoteSort {
-  updated('Last edited'),
-  created('Date created'),
-  title('Title A–Z'),
-  color('Colour');
-
-  const NoteSort(this.label);
-  final String label;
+  updated,
+  created,
+  title,
+  color;
 
   List<Note> apply(Iterable<Note> notes) {
     final list = notes.toList();

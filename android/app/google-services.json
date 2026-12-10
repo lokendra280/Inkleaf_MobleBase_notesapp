@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "645479215798",
+    "project_id": "inkleaf-3f3a1",
+    "storage_bucket": "inkleaf-3f3a1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:645479215798:android:dc8d2f4bea984c2dba6c17",
+        "android_client_info": {
+          "package_name": "com.inkleafs"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "645479215798-cc693ljntdo158au8n84h6p193rh0nre.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inkleafs",
+            "certificate_hash": "660f8a396f77e0b8715234509edfe6ed803b550a"
+          }
+        },
+        {
+          "client_id": "645479215798-62vh9q0blks0gego9ajc5q5gsjlulkrh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCy4XYc3A6iRrZEPmCdZwcLXJNwEyaIPk4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "645479215798-62vh9q0blks0gego9ajc5q5gsjlulkrh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

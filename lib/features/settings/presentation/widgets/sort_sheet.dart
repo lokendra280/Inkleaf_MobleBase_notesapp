@@ -5,6 +5,7 @@ import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/ink_sheet.dart';
 import '../../../notes/domain/entities/note_sort.dart';
 import '../cubit/settings_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Lets the user pick how notes are ordered. Shared with Settings.
 Future<void> showSortSheet(BuildContext context) {
@@ -18,13 +19,13 @@ Future<void> showSortSheet(BuildContext context) {
   };
   return showInkSheet<void>(
     context: context,
-    title: 'Sort notes by',
+    title: context.l10n.sortNotesBy,
     builder: (ctx) => Column(
       children: [
         for (final s in NoteSort.values)
           SheetAction(
-            icon: icons[s]!,
-            label: s.label,
+            icon: Icon(icons[s]),
+            label: context.l10n.sortLabel(s),
             trailing: s == current ? Icon(Icons.check_rounded, color: ctx.ink.accent, size: 20) : null,
             onTap: () {
               Navigator.pop(ctx);

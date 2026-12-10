@@ -1,0 +1,595 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "save": "Save",
+  "create": "Create",
+  "remove": "Remove",
+  "done": "Done",
+  "skip": "Skip",
+  "later": "Later",
+  "update": "Update",
+  "restore": "Restore",
+  "share": "Share",
+  "undo": "Undo",
+  "redo": "Redo",
+  "clear": "Clear",
+  "close": "Close",
+  "next": "Next",
+  "view": "View",
+  "search": "Search",
+  "untitledNote": "Untitled note",
+  "locked": "Locked",
+  "lockedState": "locked",
+  "reminder": "Reminder",
+  "note": "Note",
+  "checklist": "Checklist",
+  "sketch": "Sketch",
+  "trash": "Trash",
+  "colourNumber": "Colour {number}",
+  "@colourNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "noteCount": "{count, plural, =1{1 note} other{{count} notes}}",
+  "@noteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "folderCount": "{count, plural, =1{1 folder} other{{count} folders}}",
+  "@folderCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionWithCount": "{label} · {count}",
+  "@sectionWithCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "today": "Today",
+  "todayAt": "Today · {time}",
+  "@todayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tomorrowAt": "Tomorrow · {time}",
+  "@tomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dateAt": "{date} · {time}",
+  "@dateAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "greetingLate": "Up late",
+  "greetingMorning": "Good morning",
+  "greetingAfternoon": "Good afternoon",
+  "greetingEvening": "Good evening",
+  "tabNotes": "Notes",
+  "tabCalendar": "Calendar",
+  "tabFolders": "Folders",
+  "tabSettings": "Settings",
+  "write": "Write",
+  "notesErrorTitle": "Couldn't open your notes",
+  "notesErrorMessage": "Pull down to try again.",
+  "homeEmptyTitle": "A fresh page",
+  "homeEmptyMessage": "Tap Write to capture a note, a checklist or a quick sketch.",
+  "folderFilterEmptyTitle": "Nothing here yet",
+  "folderFilterEmptyMessage": "Notes you move into this folder will show up here.",
+  "pinned": "Pinned",
+  "allNotes": "All notes",
+  "everythingElse": "Everything else",
+  "all": "All",
+  "showAsList": "Show as list",
+  "showAsGrid": "Show as grid",
+  "sortTooltip": "Sort · {label}",
+  "@sortTooltip": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "dueToday": "{count, plural, =1{1 due today} other{{count} due today}}",
+  "@dueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plan": "Plan",
+  "calendarEmptyTitle": "A quiet day",
+  "calendarEmptyMessage": "No notes or reminders here yet. Tap Plan to add one.",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "itemCount": "{count, plural, =1{1 item} other{{count} items}}",
+  "@itemCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "written": "Written",
+  "newFolder": "New folder",
+  "editFolder": "Edit folder",
+  "folderNameHint": "Folder name",
+  "newSubfolder": "New sub-folder",
+  "folderOptions": "Folder options",
+  "newNoteHere": "New note here",
+  "unfiled": "Unfiled",
+  "yourFolders": "Your folders",
+  "noFoldersTitle": "No folders yet",
+  "noFoldersMessage": "Folders can hold notes and other folders. Lock one to hide everything inside.",
+  "folderEmptyMessage": "Nothing in {name} yet.\nTap the pen to write the first note.",
+  "@folderEmptyMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "unfiledEmptyTitle": "All tidy",
+  "unfiledEmptyMessage": "Every note is in a folder.",
+  "renameAndColour": "Rename & colour",
+  "lockFolder": "Lock folder",
+  "unlockFolder": "Unlock folder",
+  "lockFolderDetail": "Hides everything inside",
+  "deleteFolder": "Delete folder",
+  "deleteFolderTitle": "Delete “{name}”?",
+  "@deleteFolderTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteFolderMessage": "The folder is removed. Its notes and sub-folders are kept and move up one level.",
+  "newNote": "New note",
+  "editedAt": "Edited {date}",
+  "@editedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "titleHint": "Title",
+  "startWriting": "Start writing…",
+  "noteLockedSnack": "Note locked",
+  "noteUnlockedSnack": "Note unlocked",
+  "nothingToShare": "Nothing to share yet",
+  "couldNotSave": "Couldn't save: {error}",
+  "@couldNotSave": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "pinToTop": "Pin to top",
+  "noteColour": "Note colour",
+  "moreOptions": "More options",
+  "lockNote": "Lock note",
+  "unlockNote": "Unlock note",
+  "moveToFolder": "Move to folder",
+  "addPhoto": "Add photo",
+  "takePhoto": "Take photo",
+  "addSketch": "Add sketch",
+  "attachAudio": "Attach audio",
+  "attachFile": "Attach file",
+  "exportPdf": "Export as PDF",
+  "moveToTrash": "Move to trash",
+  "movedToTrash": "Moved to trash",
+  "addToStickyBoard": "Add to sticky board",
+  "removeFromStickyBoard": "Remove from sticky board",
+  "addedToStickyBoard": "Added to sticky board",
+  "hasReminder": "has reminder",
+  "moreItems": "+{count} more",
+  "@moreItems": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "percentDone": "{percent}% done",
+  "@percentDone": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "checklistProgress": "{done} of {total}",
+  "@checklistProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "addItem": "Add item",
+  "completedCount": "Completed · {count}",
+  "@completedCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "listItemHint": "List item",
+  "removeItem": "Remove item",
+  "bold": "Bold",
+  "italic": "Italic",
+  "underline": "Underline",
+  "bulletedList": "Bulleted list",
+  "textSize": "Text size",
+  "textStyleTitle": "Title",
+  "textStyleHeading": "Heading",
+  "textStyleBody": "Body text",
+  "textColour": "Text colour",
+  "defaultColour": "Default",
+  "removeAttachmentTitle": "Remove attachment?",
+  "removeAttachmentMessage": "This attachment will be removed from the note.",
+  "sketchAttachment": "Sketch attachment",
+  "imageAttachment": "Image attachment",
+  "longPressToRemove": "Long-press to remove",
+  "startSomethingNew": "Start something new",
+  "remindMe": "Remind me",
+  "laterToday": "Later today",
+  "tomorrowMorning": "Tomorrow morning",
+  "nextWeek": "Next week",
+  "pickDateTime": "Pick date & time",
+  "removeReminder": "Remove reminder",
+  "noFolder": "No folder",
+  "noFoldersHint": "No folders yet — create one from the Folders tab.",
+  "sortNotesBy": "Sort notes by",
+  "sortUpdated": "Last edited",
+  "sortCreated": "Date created",
+  "sortTitle": "Title A–Z",
+  "sortColour": "Colour",
+  "startDrawing": "Start drawing",
+  "useThisPage": "Use this page",
+  "pageBackground": "Page background",
+  "eraser": "Eraser",
+  "inkColour": "Ink colour",
+  "strokeWidth": "{width} px",
+  "@strokeWidth": {
+    "placeholders": {
+      "width": {
+        "type": "String"
+      }
+    }
+  },
+  "choosePage": "Choose a page",
+  "portrait": "Portrait",
+  "landscape": "Landscape",
+  "clearToRotate": "Clear the canvas to rotate the page",
+  "backgroundPageLabel": "{name} page",
+  "@backgroundPageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "emptyTrash": "Empty trash",
+  "emptyTrashTitle": "Empty trash?",
+  "emptyTrashMessage": "All notes in the trash and their attachments will be deleted for good.",
+  "emptyAction": "Empty",
+  "noteRestored": "Note restored",
+  "deleteForever": "Delete forever",
+  "trashEmptyTitle": "Trash is empty",
+  "trashEmptyMessage": "Notes you delete land here so you can restore them.",
+  "searchHint": "Search notes, lists, titles…",
+  "findAnythingTitle": "Find anything",
+  "findAnythingMessage": "Search matches titles and text. Locked notes only match by title.",
+  "nothingFound": "Nothing found",
+  "noMatches": "No notes match “{query}”.",
+  "@noMatches": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "resultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@resultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "lockedTitleOnly": "Locked notes only match by title.",
+  "enterPin": "Enter your PIN",
+  "confirmPin": "Confirm your PIN",
+  "createPin": "Create a 4-digit PIN",
+  "chooseNewPin": "Choose a new PIN",
+  "notesProtected": "Your notes are protected",
+  "typeItAgain": "Type it once more to be sure",
+  "pinUsage": "Used for locked notes and folders",
+  "wrongPin": "Wrong PIN. Try again.",
+  "pinMismatch": "PINs didn't match. Start again.",
+  "pinDigitsEntered": "{filled} of {total} digits entered",
+  "@pinDigitsEntered": {
+    "placeholders": {
+      "filled": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockWithBiometrics": "Unlock with biometrics",
+  "biometricReason": "Unlock your Inkleaf notes",
+  "appearance": "Appearance",
+  "language": "Language",
+  "systemDefault": "System default",
+  "themeAuto": "Auto",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "accentLabel": "{name} accent",
+  "@accentLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "gridLayout": "Grid layout",
+  "gridLayoutSubtitle": "Masonry cards instead of a list",
+  "privacy": "Privacy",
+  "setUpPin": "Set up PIN",
+  "changePin": "Change PIN",
+  "pinSubtitle": "Protects locked notes and folders",
+  "biometricsSubtitle": "Fingerprint or face, PIN as backup",
+  "biometricsUnavailable": "Not available on this device",
+  "lockOnStart": "Lock app on start",
+  "lockOnStartSubtitle": "Ask for your PIN every time Inkleaf opens",
+  "backup": "Backup",
+  "exportBackup": "Export backup",
+  "exportBackupSubtitle": "Save notes and folders as a file",
+  "importBackup": "Import backup",
+  "importBackupSubtitle": "Restore from an Inkleaf backup",
+  "backupShareSubject": "Inkleaf backup",
+  "backupShareText": "Inkleaf backup — keep this file somewhere safe.",
+  "backupFailed": "Backup failed: {error}",
+  "@backupFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importFailed": "Import failed. Choose an Inkleaf backup file.",
+  "importedNotes": "{count, plural, =1{Imported 1 note} other{Imported {count} notes}}",
+  "@importedNotes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pinSaved": "PIN saved",
+  "about": "About",
+  "versionInfo": "Version {version} · Your notes stay on this device",
+  "@versionInfo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "checkForUpdates": "Check for updates",
+  "latestVersion": "You're on the latest version",
+  "updateCheckFailed": "Couldn't check for updates. Try again later.",
+  "updateDownloading": "Downloading update…",
+  "updateReady": "A new version of Inkleaf is ready",
+  "restart": "Restart",
+  "updateAvailable": "Update available",
+  "updateOnStore": "Inkleaf {version} is on the App Store.",
+  "@updateOnStore": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "whatsNew": "What's new",
+  "stickyBoard": "Sticky board",
+  "newSticky": "New sticky",
+  "stickyEmptyTitle": "Nothing stuck yet",
+  "stickyEmptyMessage": "Add a sticky here, or pick “Add to sticky board” from any note's menu.",
+  "stickySemantics": "Sticky: {title}",
+  "@stickySemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "stickyHint": "Drag to move. Long-press for options.",
+  "emptyNote": "Empty note",
+  "reminderChannelName": "Note reminders",
+  "reminderChannelDescription": "Reminders you set on notes and checklists",
+  "reminderFallbackTitle": "Inkleaf reminder",
+  "reminderLockedBody": "You have a locked note waiting.",
+  "reminderEmptyBody": "Tap to open your note",
+  "tagline": "Notes that grow with you",
+  "getStarted": "Get started",
+  "pageOf": "Page {current} of {total}",
+  "@pageOf": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "onbCaptureEyebrow": "Capture",
+  "onbCaptureTitle": "Every thought,\nbeautifully kept",
+  "onbCaptureBody": "Write rich notes, tick off checklists and sketch on paper-like pages. Everything saves as you go.",
+  "onbOrganiseEyebrow": "Organise",
+  "onbOrganiseTitle": "A place for\neverything",
+  "onbOrganiseBody": "Sort notes into folders, colour-code them, and pin what matters to your sticky board.",
+  "onbRemindEyebrow": "Remind",
+  "onbRemindTitle": "Never miss\na moment",
+  "onbRemindBody": "Add a reminder to any note and see your days at a glance on the calendar.",
+  "onbPrivateEyebrow": "Private",
+  "onbPrivateTitle": "Yours, and\nonly yours",
+  "onbPrivateBody": "Lock Inkleaf with a PIN or your fingerprint. Your notes stay on this device.",
+  "sampleGroceries": "Groceries",
+  "sampleMorningPages": "Morning pages",
+  "sampleCallBakery": "Call the\nbakery",
+  "sampleBigIdea": "Big idea\nfor May",
+  "sampleWork": "Work",
+  "sampleIdeas": "Ideas",
+  "sampleTravel": "Travel",
+  "sampleCallMom": "Call mom",
+  "onDevice": "On-device",
+  "colorPaper": "Paper",
+  "colorSage": "Sage",
+  "colorPeach": "Peach",
+  "colorLavender": "Lavender",
+  "colorSky": "Sky",
+  "colorButter": "Butter",
+  "colorRose": "Rose",
+  "colorMint": "Mint",
+  "colorSand": "Sand",
+  "colorLagoon": "Lagoon",
+  "colorEmber": "Ember",
+  "colorPlum": "Plum",
+  "colorFern": "Fern",
+  "colorHarbor": "Harbor",
+  "colorGold": "Gold",
+  "tplCategorySimple": "Simple",
+  "tplCategoryPlanner": "Planner",
+  "tplCategoryCreative": "Creative",
+  "tplCategoryStudy": "Study",
+  "tplCategoryWork": "Work",
+  "tplBlank": "Blank",
+  "tplLined": "Lined",
+  "tplGrid": "Grid",
+  "tplDots": "Dot grid",
+  "tplGraph": "Graph",
+  "tplIsometric": "Isometric",
+  "tplTodo": "To-do",
+  "tplDaily": "Daily",
+  "tplWeekly": "Weekly",
+  "tplMonthly": "Monthly",
+  "tplHabits": "Habit tracker",
+  "tplGoals": "Goals",
+  "tplStoryboard": "Storyboard",
+  "tplComic": "Comic",
+  "tplMoodboard": "Mood board",
+  "tplRadarWeb": "Radar web",
+  "tplMandala": "Mandala",
+  "tplPerspective": "Perspective",
+  "tplCornell": "Cornell notes",
+  "tplHandwriting": "Handwriting",
+  "tplAxes": "Axes",
+  "tplMindMap": "Mind map",
+  "tplMusicStaff": "Music staff",
+  "tplVocabulary": "Vocabulary",
+  "tplMeeting": "Meeting",
+  "tplKanban": "Kanban",
+  "tplPriorityMatrix": "Priority matrix",
+  "tplSwot": "SWOT",
+  "tplTimeline": "Timeline",
+  "tplWireframe": "Wireframe",
+  "pgTodo": "TO DO",
+  "pgToday": "TODAY",
+  "pgNotes": "NOTES",
+  "pgMonth": "MONTH",
+  "pgHabits": "HABITS",
+  "pgTopic": "TOPIC",
+  "pgCues": "CUES",
+  "pgSummary": "SUMMARY",
+  "pgWord": "WORD",
+  "pgMeaning": "MEANING",
+  "pgDate": "DATE",
+  "pgAttendees": "ATTENDEES",
+  "pgAgenda": "AGENDA",
+  "pgActionItems": "ACTION ITEMS",
+  "pgDoing": "DOING",
+  "pgDone": "DONE",
+  "pgDoNow": "DO NOW",
+  "pgPlan": "PLAN",
+  "pgDelegate": "DELEGATE",
+  "pgDrop": "DROP",
+  "pgUrgent": "URGENT",
+  "pgNotUrgent": "NOT URGENT",
+  "pgImportant": "IMPORTANT",
+  "pgNotImportant": "NOT IMPORTANT",
+  "pgStrengths": "Strengths",
+  "pgWeaknesses": "Weaknesses",
+  "pgOpportunities": "Opportunities",
+  "pgThreats": "Threats",
+  "pgWeek": "W{number}",
+  "@pgWeek": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "account": "Account",
+  "accountTitle": "Your account",
+  "accountOptional": "Optional — Inkleaf works fully without signing in.",
+  "continueWithGoogle": "Continue with Google",
+  "signOut": "Sign out",
+  "signOutTitle": "Sign out?",
+  "signOutMessage": "Your notes stay on this device.",
+  "signedOutSnack": "Signed out",
+  "signedInAs": "Signed in as {name}",
+  "@signedInAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "signedInWithGoogle": "Google account",
+  "signInFailed": "Couldn't sign in. Try again.",
+  "signInNetworkError": "No connection. Check your internet and try again."
+}

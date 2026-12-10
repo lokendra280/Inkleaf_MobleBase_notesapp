@@ -19,7 +19,11 @@ import '../../../security/presentation/widgets/lock_gate.dart';
 import '../../domain/entities/app_settings.dart';
 import '../cubit/settings_cubit.dart';
 import '../cubit/settings_status_cubit.dart';
+import '../../../auth/presentation/cubit/auth_cubit.dart';
+import '../widgets/account_card.dart';
+import '../widgets/language_sheet.dart';
 import '../widgets/sort_sheet.dart';
+import '../../../../l10n/l10n.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -55,9 +59,9 @@ class _SettingsViewState extends State<_SettingsView> {
     setState(() => _checkingUpdate = false);
     switch (outcome) {
       case UpdateCheckOutcome.upToDate:
-        showSnack(context, "You're on the latest version");
+        showSnack(context, context.l10n.latestVersion);
       case UpdateCheckOutcome.failed:
-        showSnack(context, "Couldn't check for updates. Try again later.");
+        showSnack(context, context.l10n.updateCheckFailed);
       case UpdateCheckOutcome.prompted:
         break;
     }
@@ -70,11 +74,11 @@ class _SettingsViewState extends State<_SettingsView> {
       case Ok<String>(:final value):
         await SharePlus.instance.share(ShareParams(
           files: [XFile(value)],
-          subject: 'Inkleaf backup',
-          text: 'Inkleaf backup — keep this file somewhere safe.',
+          subject: context.l10n.backupShareSubject,
+          text: context.l10n.backupShareText,
         ));
       case Err<String>(:final failure):
-        showSnack(context, 'Backup failed: ${failure.message}');
+        showSnack(context, context.l10n.backupFailed(failure.message));
     }
   }
 
@@ -89,8 +93,8 @@ class _SettingsViewState extends State<_SettingsView> {
     await folders.load();
     if (!mounted) return;
     result.fold(
-      (f) => showSnack(context, 'Import failed: ${f.message}'),
-      (count) => showSnack(context, 'Imported $count ${count == 1 ? 'note' : 'notes'}'),
+      (_) => showSnack(context, context.l10n.importFailed),
+      (count) => showSnack(context, context.l10n.importedNotes(count)),
     );
   }
 
@@ -98,7 +102,7 @@ class _SettingsViewState extends State<_SettingsView> {
     final status = context.read<SettingsStatusCubit>();
     final ok = await LockGate.changePin(context);
     status.refreshPin();
-    if (ok && mounted) showSnack(context, 'PIN saved');
+    if (ok && mounted) showSnack(context, context.l10n.pinSaved);
   }
 
   /// Turning on a lock feature first makes sure a PIN exists.
@@ -115,17 +119,23 @@ class _SettingsViewState extends State<_SettingsView> {
     final settings = context.watch<SettingsCubit>().state;
     final status = context.watch<SettingsStatusCubit>().state;
     final cubit = context.read<SettingsCubit>();
-    final accent = AppPalette.accentOption(settings.accentIndex);
+    final l = context.l10n;
 
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: const EdgeInsets.only(bottom: 140),
         children: [
-          const ScreenHeader(title: 'Settings'),
+          ScreenHeader(title: l.tabSettings),
+
+          // ── Account (optional; hidden where sign-in isn't offered) ──
+          if (context.select((AuthCubit c) => c.state.isAvailable)) ...[
+            SectionLabel(l.account),
+            const AccountCard(),
+          ],
 
           // ── Appearance ──
-          const SectionLabel('Appearance'),
+          SectionLabel(l.appearance),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: _ThemeModeControl(value: settings.themeMode, onChanged: cubit.setThemeMode),
@@ -144,49 +154,60 @@ class _SettingsViewState extends State<_SettingsView> {
                     ),
                   ),
                 const Spacer(),
-                Text(accent.name, style: AppTheme.serif(size: 14, color: ink.ink)),
+                Text(l.accentName(settings.accentIndex), style: AppTheme.serif(size: 14, color: ink.ink)),
               ],
             ),
           ),
 
-          // ── Notes ──
-          const SectionLabel('Notes'),
           InkListRow(
-            icon: Icons.grid_view_rounded,
-            title: 'Grid layout',
-            subtitle: 'Masonry cards instead of a list',
+            icon: const Icon(Icons.translate_rounded),
+            title: l.language,
+            onTap: () => showLanguageSheet(context),
+            trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(currentLanguageName(context), style: TextStyle(fontSize: 13, color: ink.inkMuted)),
+              const SizedBox(width: 4),
+              Icon(Icons.expand_more_rounded, size: 18, color: ink.inkMuted),
+            ]),
+          ),
+
+          // ── Notes ──
+          SectionLabel(l.tabNotes),
+          InkListRow(
+            icon: const AppIcon(AppIcons.grid),
+            title: l.gridLayout,
+            subtitle: l.gridLayoutSubtitle,
             onTap: cubit.toggleGrid,
             trailing: InkSwitch(value: settings.isGridView, onChanged: (_) => cubit.toggleGrid()),
           ),
           InkListRow(
-            icon: Icons.swap_vert_rounded,
-            title: 'Sort notes by',
+            icon: const AppIcon(AppIcons.sort),
+            title: l.sortNotesBy,
             onTap: () => showSortSheet(context),
             trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(settings.sort.label, style: TextStyle(fontSize: 13, color: ink.inkMuted)),
+              Text(l.sortLabel(settings.sort), style: TextStyle(fontSize: 13, color: ink.inkMuted)),
               const SizedBox(width: 4),
               Icon(Icons.expand_more_rounded, size: 18, color: ink.inkMuted),
             ]),
           ),
           InkListRow(
-            icon: Icons.delete_outline_rounded,
-            title: 'Trash',
+            icon: const AppIcon(AppIcons.trash),
+            title: l.trash,
             onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const TrashPage())),
             trailing: Icon(Icons.chevron_right_rounded, size: 20, color: ink.inkMuted),
           ),
 
           // ── Privacy ──
-          const SectionLabel('Privacy'),
+          SectionLabel(l.privacy),
           InkListRow(
-            icon: Icons.pin_outlined,
-            title: status.hasPin ? 'Change PIN' : 'Set up PIN',
-            subtitle: 'Protects locked notes and folders',
+            icon: const Icon(Icons.pin_outlined),
+            title: status.hasPin ? l.changePin : l.setUpPin,
+            subtitle: l.pinSubtitle,
             onTap: _changePin,
           ),
           InkListRow(
-            icon: Icons.fingerprint_rounded,
-            title: 'Unlock with biometrics',
-            subtitle: status.biometricsAvailable ? 'Fingerprint or face, PIN as backup' : 'Not available on this device',
+            icon: const AppIcon(AppIcons.fingerprint),
+            title: l.unlockWithBiometrics,
+            subtitle: status.biometricsAvailable ? l.biometricsSubtitle : l.biometricsUnavailable,
             onTap: status.biometricsAvailable
                 ? () => _toggleWithPin(!settings.biometricEnabled, cubit.setBiometric)
                 : null,
@@ -196,9 +217,9 @@ class _SettingsViewState extends State<_SettingsView> {
             ),
           ),
           InkListRow(
-            icon: Icons.lock_clock_outlined,
-            title: 'Lock app on start',
-            subtitle: 'Ask for your PIN every time Inkleaf opens',
+            icon: const AppIcon(AppIcons.lock),
+            title: l.lockOnStart,
+            subtitle: l.lockOnStartSubtitle,
             onTap: () => _toggleWithPin(!settings.appLockEnabled, cubit.setAppLock),
             trailing: InkSwitch(
               value: settings.appLockEnabled,
@@ -207,26 +228,26 @@ class _SettingsViewState extends State<_SettingsView> {
           ),
 
           // ── Backup ──
-          const SectionLabel('Backup'),
+          SectionLabel(l.backup),
           InkListRow(
-            icon: Icons.upload_outlined,
-            title: 'Export backup',
-            subtitle: 'Save notes and folders as a file',
+            icon: const AppIcon(AppIcons.export),
+            title: l.exportBackup,
+            subtitle: l.exportBackupSubtitle,
             onTap: _exportBackup,
           ),
           InkListRow(
-            icon: Icons.download_outlined,
-            title: 'Import backup',
-            subtitle: 'Restore from an Inkleaf backup',
+            icon: const AppIcon(AppIcons.import),
+            title: l.importBackup,
+            subtitle: l.importBackupSubtitle,
             onTap: _importBackup,
           ),
 
           // ── About ──
-          const SectionLabel('About'),
+          SectionLabel(l.about),
           InkListRow(
-            icon: Icons.eco_outlined,
+            icon: const Icon(Icons.eco_outlined),
             title: 'Inkleaf',
-            subtitle: 'Version ${status.version ?? '…'} · Your notes stay on this device',
+            subtitle: l.versionInfo(status.version ?? '…'),
             onTap: () => showLicensePage(
               context: context,
               applicationName: 'Inkleaf',
@@ -234,8 +255,8 @@ class _SettingsViewState extends State<_SettingsView> {
             ),
           ),
           InkListRow(
-            icon: Icons.system_update_outlined,
-            title: 'Check for updates',
+            icon: const AppIcon(AppIcons.update),
+            title: l.checkForUpdates,
             onTap: _checkingUpdate ? null : _checkForUpdates,
             trailing: _checkingUpdate
                 ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
@@ -254,49 +275,55 @@ class _ThemeModeControl extends StatelessWidget {
   final AppThemeMode value;
   final ValueChanged<AppThemeMode> onChanged;
 
-  static const _options = [
-    (AppThemeMode.system, Icons.contrast_rounded, 'Auto'),
-    (AppThemeMode.light, Icons.light_mode_outlined, 'Light'),
-    (AppThemeMode.dark, Icons.dark_mode_outlined, 'Dark'),
-  ];
+  static List<(AppThemeMode, IconData, String)> _optionsFor(AppLocalizations l) => [
+        (AppThemeMode.system, Icons.contrast_rounded, l.themeAuto),
+        (AppThemeMode.light, Icons.light_mode_outlined, l.themeLight),
+        (AppThemeMode.dark, Icons.dark_mode_outlined, l.themeDark),
+      ];
 
   @override
   Widget build(BuildContext context) {
     final ink = context.ink;
+    final options = _optionsFor(context.l10n);
     return Container(
       height: 40,
-      decoration: BoxDecoration(
+      // Clip the segments to the pill, and draw the outline on top so the
+      // selected fill can't cover it at the rounded ends.
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(20)),
+      foregroundDecoration: BoxDecoration(
         border: Border.all(color: ink.line),
         borderRadius: BorderRadius.circular(20),
       ),
       clipBehavior: Clip.antiAlias,
       child: Row(
+        // Stretch so the selected fill covers the whole segment, not just its label.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          for (var i = 0; i < _options.length; i++) ...[
+          for (var i = 0; i < options.length; i++) ...[
             if (i > 0) VerticalDivider(width: 1, color: ink.line),
             Expanded(
               child: Semantics(
-                selected: _options[i].$1 == value,
+                selected: options[i].$1 == value,
                 button: true,
                 child: Material(
-                  color: _options[i].$1 == value ? ink.accentSoft : Colors.transparent,
+                  color: options[i].$1 == value ? ink.accentSoft : Colors.transparent,
                   child: InkWell(
-                    onTap: () => onChanged(_options[i].$1),
+                    onTap: () => onChanged(options[i].$1),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          _options[i].$2,
+                          options[i].$2,
                           size: 16,
-                          color: _options[i].$1 == value ? ink.onAccentSoft : ink.ink,
+                          color: options[i].$1 == value ? ink.onAccentSoft : ink.ink,
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          _options[i].$3,
+                          options[i].$3,
                           style: TextStyle(
                             fontSize: 13,
-                            fontWeight: _options[i].$1 == value ? FontWeight.w700 : FontWeight.w400,
-                            color: _options[i].$1 == value ? ink.onAccentSoft : ink.ink,
+                            fontWeight: options[i].$1 == value ? FontWeight.w700 : FontWeight.w400,
+                            color: options[i].$1 == value ? ink.onAccentSoft : ink.ink,
                           ),
                         ),
                       ],
@@ -325,7 +352,7 @@ class _AccentDot extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: '${option.name} accent',
+      label: context.l10n.accentLabel(context.l10n.accentName(AppPalette.accents.indexOf(option))),
       excludeSemantics: true,
       child: GestureDetector(
         onTap: onTap,

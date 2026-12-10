@@ -8,6 +8,7 @@ import '../../../folders/domain/entities/folder_tree.dart';
 import '../../../folders/presentation/cubit/folders_cubit.dart';
 import '../../../notes/presentation/widgets/note_actions.dart';
 import '../cubit/search_cubit.dart';
+import '../../../../l10n/l10n.dart';
 
 class SearchPage extends StatelessWidget {
   const SearchPage({super.key});
@@ -57,21 +58,21 @@ class _SearchViewState extends State<_SearchView> {
               style: TextStyle(fontSize: 15, color: ink.ink),
               onChanged: search.onQueryChanged,
               decoration: InputDecoration(
-                hintText: 'Search notes, lists, titles…',
+                hintText: context.l10n.searchHint,
                 contentPadding: EdgeInsets.zero,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(22),
                   borderSide: BorderSide.none,
                 ),
-                prefixIcon: Icon(Icons.search_rounded, size: 18, color: ink.inkMuted),
+                prefixIcon: AppIcon(AppIcons.search, size: 18, color: ink.inkMuted),
                 suffixIcon: ListenableBuilder(
                   listenable: _controller,
                   builder: (context, _) => _controller.text.isEmpty
                       ? const SizedBox.shrink()
                       : IconButton(
-                          tooltip: 'Clear',
-                          icon: Icon(Icons.close_rounded, size: 16, color: ink.inkMuted),
+                          tooltip: context.l10n.clear,
+                          icon: AppIcon(AppIcons.close, size: 16, color: ink.inkMuted),
                           onPressed: () {
                             _controller.clear();
                             search.onQueryChanged('');
@@ -86,12 +87,12 @@ class _SearchViewState extends State<_SearchView> {
       body: BlocBuilder<SearchCubit, SearchState>(
         builder: (context, state) {
           if (state.query.trim().isEmpty) {
-            return const Center(
+            return Center(
               child: SingleChildScrollView(
                 child: EmptyState(
-                  icon: Icons.manage_search_rounded,
-                  title: 'Find anything',
-                  message: 'Search matches titles and text. Locked notes only match by title.',
+                  icon: const Icon(Icons.manage_search_rounded),
+                  title: context.l10n.findAnythingTitle,
+                  message: context.l10n.findAnythingMessage,
                 ),
               ),
             );
@@ -102,9 +103,9 @@ class _SearchViewState extends State<_SearchView> {
                 : Center(
                     child: SingleChildScrollView(
                       child: EmptyState(
-                        icon: Icons.search_off_rounded,
-                        title: 'Nothing found',
-                        message: 'No notes match “${state.query.trim()}”.',
+                        icon: const Icon(Icons.search_off_rounded),
+                        title: context.l10n.nothingFound,
+                        message: context.l10n.noMatches(state.query.trim()),
                       ),
                     ),
                   );
@@ -113,13 +114,13 @@ class _SearchViewState extends State<_SearchView> {
           return CustomScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
-              SliverToBoxAdapter(child: SectionLabel('$count ${count == 1 ? 'result' : 'results'}')),
+              SliverToBoxAdapter(child: SectionLabel(context.l10n.resultCount(count))),
               NotesSliver(notes: state.results, isGrid: false, lockedFolderIds: locked),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: Text(
-                    'Locked notes only match by title.',
+                    context.l10n.lockedTitleOnly,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 12, color: ink.inkMuted),
                   ),

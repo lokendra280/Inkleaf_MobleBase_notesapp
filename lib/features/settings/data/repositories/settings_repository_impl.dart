@@ -15,6 +15,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const _sort = 'settings.sort';
   static const _appLock = 'settings.appLock';
   static const _bio = 'settings.biometric';
+  static const _language = 'settings.language';
 
   @override
   AppSettings load() => AppSettings(
@@ -30,6 +31,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
         ),
         appLockEnabled: _prefs.getBool(_appLock) ?? false,
         biometricEnabled: _prefs.getBool(_bio) ?? false,
+        languageCode: _prefs.getString(_language) ?? '',
       );
 
   @override
@@ -40,5 +42,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setString(_sort, s.sort.name);
     await _prefs.setBool(_appLock, s.appLockEnabled);
     await _prefs.setBool(_bio, s.biometricEnabled);
+    await _prefs.setString(_language, s.languageCode);
   }
 }

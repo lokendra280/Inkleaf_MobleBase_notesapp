@@ -5,7 +5,9 @@ import 'package:open_filex/open_filex.dart';
 
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/theme/ink_colors.dart';
+import '../../../../core/widgets/common.dart';
 import '../../domain/entities/attachment.dart';
+import '../../../../l10n/l10n.dart';
 
 class AttachmentStrip extends StatelessWidget {
   const AttachmentStrip({super.key, required this.attachments, required this.onRemove});
@@ -17,14 +19,14 @@ class AttachmentStrip extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove attachment?'),
-        content: Text(a.name.isEmpty ? 'This attachment will be removed from the note.' : a.name),
+        title: Text(context.l10n.removeAttachmentTitle),
+        content: Text(a.name.isEmpty ? context.l10n.removeAttachmentMessage : a.name),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(context.l10n.cancel)),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: ctx.ink.danger, foregroundColor: ctx.ink.paper),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Remove'),
+            child: Text(context.l10n.remove),
           ),
         ],
       ),
@@ -48,11 +50,10 @@ class AttachmentStrip extends StatelessWidget {
           if (a.isVisual) {
             return Semantics(
               button: true,
-              label: a.kind == AttachmentKind.drawing ? 'Sketch attachment' : 'Image attachment',
-              hint: 'Long-press to remove',
+              label: a.kind == AttachmentKind.drawing ? context.l10n.sketchAttachment : context.l10n.imageAttachment,
+              hint: context.l10n.longPressToRemove,
               child: GestureDetector(
-                onTap: () =>
-                    Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ImageViewer(path: a.path))),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _ImageViewer(path: a.path))),
                 onLongPress: () => _confirmRemove(context, a),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
@@ -74,31 +75,29 @@ class AttachmentStrip extends StatelessWidget {
           }
           final isAudio = a.kind == AttachmentKind.audio;
           final tint = AppPalette.noteColor(isAudio ? 6 : 8, brightness);
-          return Material(
+          return InkSurface(
             color: tint,
-            borderRadius: BorderRadius.circular(14),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(14),
-              onTap: () => OpenFilex.open(a.path),
-              onLongPress: () => _confirmRemove(context, a),
-              child: Container(
-                width: 102,
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Icon(isAudio ? Icons.music_note_outlined : Icons.insert_drive_file_outlined,
-                        size: 20, color: ink.ink),
-                    const SizedBox(height: 6),
-                    Text(
-                      a.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink.ink),
-                    ),
-                  ],
-                ),
+            radius: 14,
+            onTap: () => OpenFilex.open(a.path),
+            onLongPress: () => _confirmRemove(context, a),
+            child: Container(
+              width: 102,
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  isAudio
+                      ? AppIcon(AppIcons.audio, size: 20, color: ink.ink)
+                      : Icon(Icons.insert_drive_file_outlined, size: 20, color: ink.ink),
+                  const SizedBox(height: 6),
+                  Text(
+                    a.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: ink.ink),
+                  ),
+                ],
               ),
             ),
           );
