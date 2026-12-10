@@ -1,0 +1,88 @@
+import 'package:flutter/material.dart';
+
+import '../../../../core/theme/app_palette.dart';
+import '../../../../core/theme/ink_colors.dart';
+import '../../../../core/widgets/ink_sheet.dart';
+import '../../domain/entities/note.dart';
+import '../pages/note_editor_page.dart';
+
+/// "Start something new" — note, checklist or sketch.
+Future<void> showComposerSheet(BuildContext context, {String? folderId}) {
+  final brightness = Theme.of(context).brightness;
+  Color tint(int i) => AppPalette.noteColor(i, brightness);
+
+  return showInkSheet<void>(
+    context: context,
+    title: 'Start something new',
+    builder: (ctx) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Row(
+        children: [
+          _ComposerTile(
+            icon: Icons.notes_rounded,
+            label: 'Note',
+            color: tint(4),
+            onTap: () {
+              Navigator.pop(ctx);
+              NoteEditorPage.open(context, folderId: folderId);
+            },
+          ),
+          const SizedBox(width: 10),
+          _ComposerTile(
+            icon: Icons.check_box_outlined,
+            label: 'Checklist',
+            color: tint(1),
+            onTap: () {
+              Navigator.pop(ctx);
+              NoteEditorPage.open(context, type: NoteType.checklist, folderId: folderId);
+            },
+          ),
+          const SizedBox(width: 10),
+          _ComposerTile(
+            icon: Icons.draw_outlined,
+            label: 'Sketch',
+            color: tint(2),
+            onTap: () {
+              Navigator.pop(ctx);
+              NoteEditorPage.open(context, startWithSketch: true, folderId: folderId);
+            },
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _ComposerTile extends StatelessWidget {
+  const _ComposerTile({required this.icon, required this.label, required this.color, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = context.ink.ink;
+    return Expanded(
+      child: Material(
+        color: color,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            child: Column(
+              children: [
+                Icon(icon, size: 26, color: fg),
+                const SizedBox(height: 8),
+                Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,65 @@
+name: inkleaf
+description: Inkleaf — a calm, colourful notebook. Notes, checklists, reminders, folders, sketches and locks.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.29.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State management & DI
+  flutter_bloc: ^9.1.0
+  equatable: ^2.0.7
+  get_it: ^8.0.3
+
+  # Storage
+  sqflite: ^2.4.2
+  shared_preferences: ^2.5.3
+  path_provider: ^2.1.5
+  path: ^1.9.0
+
+  # Editor & UI
+  flutter_quill: ^11.4.0
+  flutter_staggered_grid_view: ^0.7.0
+  table_calendar: ^3.2.0
+  google_fonts: ^6.2.1
+  intl: any
+
+  # Platform features
+  flutter_local_notifications: ^19.4.0
+  timezone: ^0.10.1
+  local_auth: ^2.3.0
+  image_picker: ^1.2.4
+  file_picker: ^13.5.0
+  open_filex: ^4.7.0
+  share_plus: ^13.3.1
+  pdf: ^3.11.3
+  printing: ^5.14.2
+
+  # Utils
+  uuid: ^4.5.1
+  crypto: ^3.0.6
+  in_app_update: ^5.0.0
+  package_info_plus: ^10.2.2
+  http: ^1.6.0
+  url_launcher: ^6.3.3
+
+dependency_overrides:
+  # image 4.11.0 calls ZLibDecoder.decodeLazy (archive >=4.4) but still allows
+  # archive 4.0.9, which pdf 3.12 pins us to (pdf >=3.13 needs xml ^7, which
+  # clashes with flutter_local_notifications 19.x). Remove once those align.
+  image: 4.10.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
