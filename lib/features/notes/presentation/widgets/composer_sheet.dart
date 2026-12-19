@@ -6,9 +6,10 @@ import '../../../../core/widgets/common.dart';
 import '../../../../core/widgets/ink_sheet.dart';
 import '../../domain/entities/note.dart';
 import '../pages/note_editor_page.dart';
+import 'voice_note.dart';
 import '../../../../l10n/l10n.dart';
 
-/// "Start something new" — note, checklist or sketch.
+/// "Start something new" — note, checklist, sketch or voice.
 Future<void> showComposerSheet(BuildContext context, {String? folderId}) {
   final brightness = Theme.of(context).brightness;
   Color tint(int i) => AppPalette.noteColor(i, brightness);
@@ -49,6 +50,16 @@ Future<void> showComposerSheet(BuildContext context, {String? folderId}) {
               NoteEditorPage.open(context, startWithSketch: true, folderId: folderId);
             },
           ),
+          const SizedBox(width: 10),
+          _ComposerTile(
+            icon: const Icon(Icons.mic_none_rounded),
+            label: context.l10n.quickVoice,
+            color: tint(7),
+            onTap: () {
+              Navigator.pop(ctx);
+              startVoiceNote(context, folderId: folderId);
+            },
+          ),
         ],
       ),
     ),
@@ -76,7 +87,13 @@ class _ComposerTile extends StatelessWidget {
           children: [
             IconTheme.merge(data: IconThemeData(size: 26, color: fg), child: icon),
             const SizedBox(height: 8),
-            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: fg)),
+              ),
+            ),
           ],
         ),
       ),

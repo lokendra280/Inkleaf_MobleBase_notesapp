@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_palette.dart';
 import '../theme/app_theme.dart';
 import '../theme/ink_colors.dart';
 import 'ink_surface.dart';
@@ -10,7 +11,7 @@ export '../assets/assets.dart';
 export 'app_icon.dart';
 export 'ink_surface.dart';
 
-/// Large serif page title used by the top-level tabs.
+/// Large ExtraBold page title used by the top-level tabs.
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({super.key, required this.title, this.actions = const []});
 
@@ -19,19 +20,81 @@ class ScreenHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
         child: Row(
           children: [
+            // Pages pushed on top (Settings, Folders) get a way back; tabs don't.
+            if (ModalRoute.of(context)?.canPop ?? false) ...[
+              const InkBackButton(),
+              const SizedBox(width: 4),
+            ],
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, style: AppTheme.serif(size: 32, color: context.ink.ink)),
+                child: Text(title, style: AppTheme.serif(size: 28, color: context.ink.ink)),
               ),
             ),
             ...actions,
           ],
         ),
       );
+}
+
+/// The design's primary button: the brand gradient with a soft indigo glow.
+///
+/// A [FilledButton] on top of the gradient, so focus, ripple, disabled state
+/// and semantics all behave like every other button in the app.
+class BrandButton extends StatelessWidget {
+  const BrandButton({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.height = 52,
+    this.expand = false,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+  final double height;
+
+  /// Fill the available width.
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(16);
+    final enabled = onPressed != null;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: enabled ? AppPalette.brandGradient : null,
+        color: enabled ? null : context.ink.muted,
+        borderRadius: radius,
+        boxShadow: enabled
+            ? [
+                BoxShadow(
+                  color: AppPalette.brandIndigo.withValues(alpha: 0.32),
+                  blurRadius: 22,
+                  offset: const Offset(0, 9),
+                ),
+              ]
+            : null,
+      ),
+      child: FilledButton(
+        onPressed: onPressed,
+        style: FilledButton.styleFrom(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          minimumSize: Size(expand ? double.infinity : 0, height),
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          shape: RoundedRectangleBorder(borderRadius: radius),
+          textStyle: Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 /// Decoration for text typed straight onto the page (note title, checklist
@@ -73,8 +136,18 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 84,
             height: 84,
-            decoration: BoxDecoration(color: ink.accentSoft, borderRadius: BorderRadius.circular(28)),
-            child: IconTheme.merge(data: IconThemeData(size: 38, color: ink.onAccentSoft), child: icon),
+            decoration: BoxDecoration(
+              gradient: AppPalette.brandGradient,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: AppPalette.brandIndigo.withValues(alpha: 0.28),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: IconTheme.merge(data: const IconThemeData(size: 38, color: Colors.white), child: icon),
           ),
           const SizedBox(height: 20),
           Text(title, style: AppTheme.serif(size: 20, color: ink.ink), textAlign: TextAlign.center),
@@ -104,9 +177,9 @@ class SectionLabel extends StatelessWidget {
           child: Text(
             text.toUpperCase(),
             style: TextStyle(
-              fontSize: 11,
-              letterSpacing: 1.4,
-              fontWeight: FontWeight.w700,
+              fontSize: 12,
+              letterSpacing: 1,
+              fontWeight: FontWeight.w800,
               color: context.ink.inkMuted,
             ),
           ),
@@ -114,7 +187,8 @@ class SectionLabel extends StatelessWidget {
       );
 }
 
-/// 40 px filled circle holding one icon: header actions and sketch tools.
+/// 44 px rounded-square button holding one icon: header actions and sketch
+/// tools. White with a hairline on the page, like the design's icon buttons.
 ///
 /// [selected] gives it the soft-accent fill and accent ring used for the
 /// active tool.
@@ -124,7 +198,7 @@ class RoundIconButton extends StatelessWidget {
     required this.icon,
     required this.onPressed,
     required this.tooltip,
-    this.size = 40,
+    this.size = 44,
     this.selected,
   });
 
@@ -141,27 +215,29 @@ class RoundIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final ink = context.ink;
     final on = selected ?? false;
+    final radius = BorderRadius.circular(size * 0.32);
     return Semantics(
       button: true,
       selected: selected,
       child: Tooltip(
         message: tooltip,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
+        child: SizedBox(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: on ? ink.accent : Colors.transparent, width: 2),
-          ),
           child: Material(
-            color: on ? ink.accentSoft : ink.muted,
-            shape: const CircleBorder(),
+            color: on ? ink.accentSoft : ink.panel,
+            shape: RoundedRectangleBorder(
+              borderRadius: radius,
+              side: BorderSide(color: on ? ink.accent : ink.line, width: on ? 2 : 1),
+            ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
               onTap: onPressed,
               child: Center(
-                child: IconTheme.merge(data: IconThemeData(size: 20, color: ink.ink), child: icon),
+                child: IconTheme.merge(
+                  data: IconThemeData(size: 20, color: on ? ink.onAccentSoft : ink.inkBody),
+                  child: icon,
+                ),
               ),
             ),
           ),
@@ -219,7 +295,7 @@ class InkSwitch extends StatelessWidget {
     final ink = context.ink;
     final enabled = onChanged != null;
     final track = value ? ink.accent : (context.isDark ? ink.line : ink.line);
-    final knob = value ? ink.onAccent : (context.isDark ? const Color(0xFF5A5F66) : Colors.white);
+    final knob = value ? ink.onAccent : (context.isDark ? const Color(0xFF6B7192) : Colors.white);
     return Semantics(
       toggled: value,
       enabled: enabled,
@@ -234,11 +310,19 @@ class InkSwitch extends StatelessWidget {
             height: 28,
             padding: const EdgeInsets.all(3),
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-            decoration: BoxDecoration(color: track, borderRadius: BorderRadius.circular(14)),
+            decoration: BoxDecoration(
+              color: value ? null : track,
+              gradient: value ? AppPalette.brandGradient : null,
+              borderRadius: BorderRadius.circular(14),
+            ),
             child: Container(
               width: 22,
               height: 22,
-              decoration: BoxDecoration(color: knob, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: value ? Colors.white : knob,
+                shape: BoxShape.circle,
+                boxShadow: const [BoxShadow(color: Color(0x290F1222), blurRadius: 4, offset: Offset(0, 1))],
+              ),
             ),
           ),
         ),
@@ -273,8 +357,9 @@ class MetaChip extends StatelessWidget {
     final fg = foreground ?? ink.inkBody;
     return InkSurface(
       color: background ?? ink.chipOnNote,
+      radius: 10,
       onTap: onTap,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         IconTheme.merge(data: IconThemeData(size: 14, color: fg), child: icon),
         const SizedBox(width: 6),
@@ -282,7 +367,7 @@ class MetaChip extends StatelessWidget {
           label,
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w700,
             color: fg,
             decoration: strike ? TextDecoration.lineThrough : null,
           ),
@@ -380,7 +465,7 @@ class InkListRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontSize: 15, color: color ?? ink.ink)),
+                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: color ?? ink.ink)),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
                     Text(subtitle!, style: TextStyle(fontSize: 12, color: ink.inkMuted)),

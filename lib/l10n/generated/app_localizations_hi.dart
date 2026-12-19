@@ -952,6 +952,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get colorGold => 'सुनहरा';
 
   @override
+  String get colorIndigo => 'इंडिगो';
+
+  @override
+  String get colorBlue => 'नीला';
+
+  @override
+  String get colorViolet => 'बैंगनी';
+
+  @override
+  String get colorCyan => 'सियान';
+
+  @override
+  String get colorEmerald => 'पन्ना';
+
+  @override
   String get tplCategorySimple => 'सामान्य';
 
   @override
@@ -1184,4 +1199,190 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get signInNetworkError =>
       'कनेक्शन नहीं है। इंटरनेट जाँचें और फिर कोशिश करें।';
+
+  @override
+  String get tabToday => 'आज';
+
+  @override
+  String get dailyBrief => 'आज का सार';
+
+  @override
+  String get todosHeading => 'करने के काम';
+
+  @override
+  String get upNext => 'आगे';
+
+  @override
+  String get ringDone => 'पूरे';
+
+  @override
+  String briefStartWith(String task) {
+    return '“$task” से शुरू करें।';
+  }
+
+  @override
+  String inMinutes(int count) {
+    return '$count मिनट में';
+  }
+
+  @override
+  String inHours(int count) {
+    return '$count घंटे में';
+  }
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get profile => 'प्रोफ़ाइल';
+
+  @override
+  String tasksProgress(int done, int total) {
+    return '$total में से $done काम पूरे';
+  }
+
+  @override
+  String get tabTasks => 'काम';
+
+  @override
+  String get tabPlan => 'योजना';
+
+  @override
+  String get quickTask => 'काम';
+
+  @override
+  String get quickVoice => 'आवाज़';
+
+  @override
+  String get seeAll => 'सब देखें';
+
+  @override
+  String get filterUpcoming => 'आने वाले';
+
+  @override
+  String get filterDone => 'पूरे';
+
+  @override
+  String get groupOverdue => 'समय निकल गया';
+
+  @override
+  String get groupTomorrow => 'कल';
+
+  @override
+  String get groupLater => 'बाद में';
+
+  @override
+  String get groupNoDate => 'बिना तारीख';
+
+  @override
+  String get tasksEmptyTitle => 'कुछ बाकी नहीं';
+
+  @override
+  String get tasksEmptyMessage =>
+      'चेकलिस्ट के आइटम यहाँ दिखते हैं। नई चेकलिस्ट के लिए + दबाएँ।';
+
+  @override
+  String get voiceNoteTitle => 'आवाज़ नोट';
+
+  @override
+  String get planDay => 'दिन';
+
+  @override
+  String get planWeek => 'हफ़्ता';
+
+  @override
+  String get planMonth => 'महीना';
+
+  @override
+  String unscheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count काम तय नहीं',
+      one: '1 काम तय नहीं',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unscheduledHint =>
+      'यहाँ दिखाने के लिए उनकी सूची पर रिमाइंडर लगाएँ';
+
+  @override
+  String get viewTasks => 'देखें';
+
+  @override
+  String get newPlan => 'नई योजना';
+
+  @override
+  String get planDayEmpty => 'कुछ तय नहीं। जोड़ने के लिए टाइमलाइन पर टैप करें।';
+
+  @override
+  String get focusTitle => 'फ़ोकस';
+
+  @override
+  String get focusModeFocus => 'फ़ोकस';
+
+  @override
+  String get focusModeShort => 'छोटा';
+
+  @override
+  String get focusModeLong => 'लंबा';
+
+  @override
+  String focusSession(int current, int total) {
+    return 'सत्र $current / $total';
+  }
+
+  @override
+  String get focusNoTask => 'कोई काम नहीं';
+
+  @override
+  String get focusPickTask => 'काम चुनें';
+
+  @override
+  String get focusStart => 'शुरू करें';
+
+  @override
+  String get focusPause => 'रोकें';
+
+  @override
+  String get focusRestart => 'फिर से शुरू';
+
+  @override
+  String get focusSkip => 'अगले पर जाएँ';
+
+  @override
+  String get focusSettings => 'टाइमर सेटिंग्स';
+
+  @override
+  String focusMinutes(int count) {
+    return '$count मिनट';
+  }
+
+  @override
+  String get focusAlert => 'खत्म होने पर बताएँ';
+
+  @override
+  String get focusAlertHint => 'समय पूरा होने पर सूचना';
+
+  @override
+  String get focusAutoStart => 'अगला अपने आप';
+
+  @override
+  String get focusAutoStartHint => 'ब्रेक और सत्र लगातार चलें';
+
+  @override
+  String get focusDoneFocus => 'बढ़िया। अब ब्रेक लें।';
+
+  @override
+  String get focusDoneBreak => 'ब्रेक खत्म। फिर से काम पर।';
+
+  @override
+  String get focusLengths => 'सत्र की लंबाई';
+
+  @override
+  String get focusOpen => 'फ़ोकस टाइमर';
 }

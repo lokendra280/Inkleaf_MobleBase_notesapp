@@ -524,7 +524,7 @@ class _RemindHero extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.fromLTRB(8, 8, 16, 8),
             decoration: BoxDecoration(
-              color: context.isDark ? const Color(0xFFECE8E1) : AppPalette.inkPill,
+              color: context.isDark ? const Color(0xFFEEF0FF) : AppPalette.inkPill,
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
                 BoxShadow(color: Colors.black.withValues(alpha: 0.22), blurRadius: 20, offset: const Offset(0, 10)),
@@ -541,7 +541,7 @@ class _RemindHero extends StatelessWidget {
                 ),
                 const SizedBox(width: 10),
                 Builder(builder: (context) {
-                  final on = context.isDark ? AppPalette.inkPill : const Color(0xFFF7F3EC);
+                  final on = context.isDark ? AppPalette.inkPill : const Color(0xFFF7F8FC);
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

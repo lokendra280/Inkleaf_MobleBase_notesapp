@@ -67,11 +67,11 @@ extension AppLocalizationsNames on AppLocalizations {
 
   /// Matches the order of `AppPalette.accents`.
   String accentName(int index) => switch (index) {
-        0 => colorLagoon,
-        1 => colorEmber,
-        2 => colorPlum,
-        3 => colorFern,
-        4 => colorHarbor,
+        0 => colorIndigo,
+        1 => colorBlue,
+        2 => colorViolet,
+        3 => colorCyan,
+        4 => colorEmerald,
         _ => colourNumber('${index + 1}'),
       };
 

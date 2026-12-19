@@ -26,9 +26,16 @@ class _LogoPainter extends CustomPainter {
 
   final double reveal;
 
-  static const tile = Color(0xFF0F4C5C);
-  static const leaf = Color(0xFFF7F3EC);
-  static const ember = Color(0xFFE36414);
+  // Brand gradient tile, white leaf, cyan "done" dot.
+  static const tile = Color(0xFF4A4CF2);
+  static const leaf = Color(0xFFFFFFFF);
+  static const ember = Color(0xFF8CF5FF);
+  static const _tileShader = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF2E6BFF), Color(0xFF4A4CF2), Color(0xFF7A3BE6)],
+    stops: [0, 0.52, 1],
+  );
 
   static final _leafPath = Path()
     ..moveTo(50, 12)
@@ -64,7 +71,7 @@ class _LogoPainter extends CustomPainter {
     canvas.scale(size.width / 100, size.height / 100);
     canvas.drawRRect(
       RRect.fromRectAndRadius(const Rect.fromLTWH(0, 0, 100, 100), const Radius.circular(23)),
-      Paint()..color = tile,
+      Paint()..shader = _tileShader.createShader(const Rect.fromLTWH(0, 0, 100, 100)),
     );
 
     final grow = Curves.easeOutBack.transform(_interval(reveal, 0, 0.55));

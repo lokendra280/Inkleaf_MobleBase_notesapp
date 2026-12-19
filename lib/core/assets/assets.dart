@@ -23,6 +23,8 @@ abstract final class AppIcons {
   static const _dir = 'assets/icons';
 
   // Navigation
+  static const home = '$_dir/home.svg';
+  static const tasks = '$_dir/tasks.svg';
   static const notes = '$_dir/notes.svg';
   static const calendar = '$_dir/calendar.svg';
   static const folders = '$_dir/folders.svg';
@@ -57,6 +59,8 @@ abstract final class AppIcons {
   static const update = '$_dir/update.svg';
 
   static const all = [
+    home,
+    tasks,
     notes,
     calendar,
     folders,

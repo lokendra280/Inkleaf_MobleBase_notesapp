@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/ink_colors.dart';
 import '../../../../core/widgets/inkleaf_logo.dart';
+import '../../../../core/widgets/common.dart';
 import '../cubit/onboarding_cubit.dart';
 import '../../../settings/presentation/widgets/language_sheet.dart';
 import '../widgets/onboarding_heroes.dart';
@@ -169,14 +170,9 @@ class _OnboardingViewState extends State<_OnboardingView> {
                   children: [
                     _Dots(count: slides.length, current: page),
                     const Spacer(),
-                    FilledButton(
+                    BrandButton(
                       onPressed: _next,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                        padding: const EdgeInsets.symmetric(horizontal: 26),
-                        textStyle:
-                            Theme.of(context).textTheme.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w700),
-                      ),
+                      height: 56,
                       child: AnimatedSize(
                         duration: const Duration(milliseconds: 260),
                         curve: Curves.easeOutCubic,
@@ -234,7 +230,24 @@ class _SlideView extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 360, maxHeight: 360),
-                  child: AspectRatio(aspectRatio: 1, child: slide.hero(delta)),
+                  child: AspectRatio(
+                    aspectRatio: 1,
+                    // Soft brand-tinted stage behind the art, like the design's
+                    // welcome hero.
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(36),
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: context.isDark
+                              ? const [Color(0xFF1A2050), Color(0xFF2A1C55)]
+                              : const [Color(0xFFE1EEFF), Color(0xFFEEF0FF), Color(0xFFECE8FF)],
+                        ),
+                      ),
+                      child: Padding(padding: const EdgeInsets.all(12), child: slide.hero(delta)),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -253,9 +266,9 @@ class _SlideView extends StatelessWidget {
                         text.labelMedium?.copyWith(color: ink.accent, fontWeight: FontWeight.w700, letterSpacing: 1.6),
                   ),
                   const SizedBox(height: 10),
-                  Text(slide.title, style: AppTheme.serif(size: 34, color: ink.ink, height: 1.12)),
+                  Text(slide.title, style: AppTheme.serif(size: 32, color: ink.ink, height: 1.15)),
                   const SizedBox(height: 14),
-                  Text(slide.body, style: text.bodyLarge?.copyWith(color: ink.inkMuted, height: 1.5)),
+                  Text(slide.body, style: text.bodyLarge?.copyWith(fontSize: 15, color: ink.inkMuted, height: 1.5)),
                   const SizedBox(height: 20),
                 ],
               ),
@@ -285,12 +298,12 @@ class _Dots extends StatelessWidget {
             AnimatedContainer(
               duration: const Duration(milliseconds: 280),
               curve: Curves.easeOutCubic,
-              width: i == current ? 26 : 8,
-              height: 8,
+              width: i == current ? 22 : 6,
+              height: 6,
               margin: const EdgeInsets.only(right: 6),
               decoration: BoxDecoration(
-                color: i == current ? ink.accent : ink.ink.withValues(alpha: 0.16),
-                borderRadius: BorderRadius.circular(4),
+                color: i == current ? ink.accent : ink.accent.withValues(alpha: 0.3),
+                borderRadius: BorderRadius.circular(3),
               ),
             ),
         ],

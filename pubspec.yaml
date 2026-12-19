@@ -1,7 +1,7 @@
 name: inkleaf
 description: Inkleaf — a calm, colourful notebook. Notes, checklists, reminders, folders, sketches and locks.
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: ^3.5.0

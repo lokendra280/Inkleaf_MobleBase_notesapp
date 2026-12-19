@@ -32,12 +32,12 @@ abstract final class AppTheme {
     );
 
     final base = ThemeData(brightness: brightness, useMaterial3: true).textTheme;
-    final textTheme = GoogleFonts.dmSansTextTheme(base).apply(
+    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base).apply(
       bodyColor: ink.ink,
       displayColor: ink.ink,
     );
 
-    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
+    final pill = RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
 
     return ThemeData(
       useMaterial3: true,
@@ -59,6 +59,16 @@ abstract final class AppTheme {
         titleSpacing: 4,
         titleTextStyle: serif(size: 20, color: ink.ink),
       ),
+      cardTheme: CardThemeData(
+        color: ink.panel,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: ink.line),
+        ),
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: ink.accent,
         foregroundColor: ink.onAccent,
@@ -66,12 +76,12 @@ abstract final class AppTheme {
         focusElevation: 0,
         hoverElevation: 0,
         highlightElevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        extendedTextStyle: GoogleFonts.dmSans(fontSize: 15, fontWeight: FontWeight.w700),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        extendedTextStyle: GoogleFonts.plusJakartaSans(fontSize: 15, fontWeight: FontWeight.w700),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: ink.paper,
-        modalBackgroundColor: ink.paper,
+        backgroundColor: isDark ? ink.panel : Colors.white,
+        modalBackgroundColor: isDark ? ink.panel : Colors.white,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
         modalBarrierColor: ink.scrim,
@@ -80,30 +90,34 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: ink.paper,
+        backgroundColor: isDark ? ink.panel : Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: serif(size: 20, color: ink.ink),
-        contentTextStyle: GoogleFonts.dmSans(fontSize: 15, color: ink.inkBody, height: 1.45),
+        contentTextStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: ink.inkBody, height: 1.45),
       ),
       popupMenuTheme: PopupMenuThemeData(
         color: isDark ? ink.panel : Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        textStyle: GoogleFonts.dmSans(fontSize: 15, color: ink.ink),
+        textStyle: GoogleFonts.plusJakartaSans(fontSize: 15, color: ink.ink),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: ink.muted,
-        hintStyle: TextStyle(color: ink.inkMuted),
+        fillColor: isDark ? ink.muted : Colors.white,
+        hintStyle: TextStyle(color: ink.inkMuted, fontWeight: FontWeight.w500),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: ink.line),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: ink.line),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: ink.accent, width: 1.5),
         ),
       ),
@@ -116,18 +130,35 @@ abstract final class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: ink.accent,
           foregroundColor: ink.onAccent,
-          minimumSize: const Size(64, 40),
-          padding: const EdgeInsets.symmetric(horizontal: 18),
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
           shape: pill,
-          textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: ink.accent,
           shape: pill,
-          textStyle: GoogleFonts.dmSans(fontSize: 14, fontWeight: FontWeight.w700),
+          textStyle: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
         ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ink.ink,
+          minimumSize: const Size(64, 44),
+          side: BorderSide(color: ink.line, width: 1.5),
+          shape: pill,
+          textStyle: GoogleFonts.plusJakartaSans(fontSize: 14, fontWeight: FontWeight.w700),
+        ),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(7)),
+        side: BorderSide(color: isDark ? ink.line : const Color(0xFFC4C9FF), width: 2),
+        fillColor: WidgetStateProperty.resolveWith(
+          (s) => s.contains(WidgetState.selected) ? AppPalette.cyan : Colors.transparent,
+        ),
+        checkColor: const WidgetStatePropertyAll(Colors.white),
       ),
       sliderTheme: SliderThemeData(
         activeTrackColor: ink.accent,
@@ -145,32 +176,35 @@ abstract final class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: isDark ? const Color(0xFFECE8E1) : AppPalette.inkPill,
-        contentTextStyle: GoogleFonts.dmSans(
+        backgroundColor: isDark ? const Color(0xFFEEF0FF) : AppPalette.inkPill,
+        contentTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: 14,
-          color: isDark ? AppPalette.inkPill : const Color(0xFFF7F3EC),
+          color: isDark ? AppPalette.inkPill : const Color(0xFFF7F8FC),
         ),
         actionTextColor: isDark ? accent.light : accent.dark,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       tooltipTheme: TooltipThemeData(
-        decoration: BoxDecoration(color: ink.navBar, borderRadius: BorderRadius.circular(10)),
-        textStyle: GoogleFonts.dmSans(fontSize: 12, color: const Color(0xFFF7F3EC)),
+        decoration: BoxDecoration(color: AppPalette.inkPill, borderRadius: BorderRadius.circular(10)),
+        textStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: const Color(0xFFF7F8FC)),
       ),
     );
   }
 
-  /// Serif display face used for titles — gives Inkleaf its bookish voice.
+  /// Display face for titles. Inkleaf now uses Plus Jakarta Sans throughout;
+  /// the name stays so title call sites keep working. Titles are ExtraBold
+  /// with slightly tight tracking.
   static TextStyle serif({
     double size = 18,
-    FontWeight weight = FontWeight.w700,
+    FontWeight weight = FontWeight.w800,
     Color? color,
     double? height,
   }) =>
-      GoogleFonts.fraunces(
+      GoogleFonts.plusJakartaSans(
         fontSize: size,
-        fontWeight: weight,
+        fontWeight: weight == FontWeight.w700 ? FontWeight.w800 : weight,
         color: color,
         height: height,
+        letterSpacing: size >= 20 ? -0.02 * size : -0.01 * size,
       );
 }

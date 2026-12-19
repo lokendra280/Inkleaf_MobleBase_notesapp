@@ -18,7 +18,7 @@ class InkSurface extends StatelessWidget {
 
   final Widget child;
 
-  /// Defaults to the muted surface colour.
+  /// Defaults to the raised panel colour (white in light mode) with a hairline.
   final Color? color;
   final double radius;
   final EdgeInsetsGeometry padding;
@@ -30,10 +30,10 @@ class InkSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: border ?? BorderSide.none,
+      side: border ?? (color == null ? BorderSide(color: context.ink.line) : BorderSide.none),
     );
     return Material(
-      color: color ?? context.ink.muted,
+      color: color ?? context.ink.panel,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -76,9 +76,10 @@ class InkPill extends StatelessWidget {
       selected: selected,
       button: true,
       child: SizedBox(
-        height: 36,
+        height: 34,
         child: InkSurface(
-          color: selected ? ink.accent : ink.muted,
+          color: selected ? ink.accent : ink.panel,
+          border: selected ? BorderSide.none : BorderSide(color: ink.line),
           radius: 18,
           padding: const EdgeInsets.symmetric(horizontal: 14),
           onTap: onTap,

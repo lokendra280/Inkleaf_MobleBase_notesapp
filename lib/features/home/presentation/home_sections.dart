@@ -2,8 +2,10 @@ import 'package:equatable/equatable.dart';
 
 import '../../folders/domain/entities/folder.dart';
 import '../../folders/domain/entities/folder_tree.dart';
+import '../../notes/domain/entities/checklist_item.dart';
 import '../../notes/domain/entities/note.dart';
 import '../../notes/domain/entities/note_sort.dart';
+import '../../tasks/presentation/task_groups.dart';
 import '../../../l10n/l10n.dart';
 
 /// Everything the home tab renders, derived from the notes, folders and
@@ -18,6 +20,10 @@ class HomeSections extends Equatable {
     required this.lockedFolderIds,
     required this.totalNotes,
     required this.dueToday,
+    this.tasks = const [],
+    this.tasksDone = 0,
+    this.tasksTotal = 0,
+    this.upNext,
   });
 
   factory HomeSections.from({
@@ -41,16 +47,43 @@ class HomeSections extends Equatable {
           r.day == today.day;
     }
 
+    // The dashboard (to-dos, up next) never shows what sits behind a lock.
+    final lockedIds = folders.lockedIds();
+    final open = unlockedNotes(notes, folders)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    final items = [
+      for (final n in open)
+        if (n.type == NoteType.checklist)
+          for (final i in n.checklist)
+            if (i.text.trim().isNotEmpty) (n, i),
+    ];
+    // Open items first, newest note first; finished ones fill any spare rows.
+    final shown = [
+      ...items.where((e) => !e.$2.done),
+      ...items.where((e) => e.$2.done),
+    ].take(maxTasks).toList();
+
+    final upcoming = open.where((n) => n.reminderAt != null && n.reminderAt!.isAfter(today)).toList()
+      ..sort((a, b) => a.reminderAt!.compareTo(b.reminderAt!));
+
     return HomeSections(
       pinned: sort.apply(visible.where((n) => n.isPinned)),
       others: sort.apply(visible.where((n) => !n.isPinned)),
       topFolders: folders.childrenOf(null),
       activeFolderId: activeId,
-      lockedFolderIds: folders.lockedIds(),
+      lockedFolderIds: lockedIds,
       totalNotes: notes.length,
       dueToday: notes.where(isDueToday).length,
+      tasks: shown,
+      tasksDone: items.where((e) => e.$2.done).length,
+      tasksTotal: items.length,
+      upNext: upcoming.firstOrNull,
     );
   }
+
+  /// Rows in the home "to-dos" card.
+  static const maxTasks = 3;
 
   final List<Note> pinned;
   final List<Note> others;
@@ -59,6 +92,14 @@ class HomeSections extends Equatable {
   final Set<String> lockedFolderIds;
   final int totalNotes;
   final int dueToday;
+
+  /// Checklist items for the to-dos card, each with the note it belongs to.
+  final List<(Note, ChecklistItem)> tasks;
+  final int tasksDone;
+  final int tasksTotal;
+
+  /// The unlocked note with the soonest reminder still ahead.
+  final Note? upNext;
 
   bool get isEmpty => pinned.isEmpty && others.isEmpty;
 
@@ -69,5 +110,17 @@ class HomeSections extends Equatable {
 
   @override
   List<Object?> get props =>
-      [pinned, others, topFolders, activeFolderId, lockedFolderIds, totalNotes, dueToday];
+      [
+        pinned,
+        others,
+        topFolders,
+        activeFolderId,
+        lockedFolderIds,
+        totalNotes,
+        dueToday,
+        tasks,
+        tasksDone,
+        tasksTotal,
+        upNext,
+      ];
 }

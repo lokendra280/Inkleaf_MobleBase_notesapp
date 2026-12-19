@@ -62,7 +62,7 @@ class NoteCard extends StatelessWidget {
                 errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
@@ -174,6 +174,7 @@ class _ChecklistPreview extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 13,
+                      fontWeight: FontWeight.w600,
                       color: item.done ? ink.inkMuted : ink.ink,
                       decoration: item.done ? TextDecoration.lineThrough : null,
                     ),
@@ -207,12 +208,14 @@ class _CheckDot extends StatelessWidget {
       dimension: 16,
       child: done
           ? Container(
-              decoration: BoxDecoration(color: ink.accent, shape: BoxShape.circle),
-              child: Icon(Icons.check_rounded, size: 11, color: ink.onAccent),
+              decoration: BoxDecoration(color: AppPalette.cyan, borderRadius: BorderRadius.circular(5)),
+              child: const Icon(Icons.check_rounded, size: 12, color: Colors.white),
             )
           : Container(
-              margin: const EdgeInsets.all(1.5),
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ink.inkMuted, width: 2)),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(5),
+                border: Border.all(color: ink.accent.withValues(alpha: 0.45), width: 2),
+              ),
             ),
     );
   }
@@ -254,7 +257,11 @@ class _Meta extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(label, style: TextStyle(fontSize: 11, color: color), overflow: TextOverflow.ellipsis),
+          child: Text(
+            label,
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: color),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
         if (note.attachments.isNotEmpty) AppIcon(AppIcons.attach, size: 13, color: color),
         if (note.hasActiveReminder) ...[

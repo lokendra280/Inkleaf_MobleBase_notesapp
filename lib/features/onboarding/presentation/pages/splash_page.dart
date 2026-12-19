@@ -72,7 +72,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                       borderRadius: BorderRadius.circular(26),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0F4C5C).withValues(alpha: 0.28 * _logoIn.value),
+                          color: const Color(0xFF4A4CF2).withValues(alpha: 0.35 * _logoIn.value),
                           blurRadius: 32,
                           offset: const Offset(0, 14),
                         ),

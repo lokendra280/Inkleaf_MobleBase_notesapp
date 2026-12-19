@@ -1768,6 +1768,36 @@ abstract class AppLocalizations {
   /// **'Gold'**
   String get colorGold;
 
+  /// No description provided for @colorIndigo.
+  ///
+  /// In en, this message translates to:
+  /// **'Indigo'**
+  String get colorIndigo;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Violet'**
+  String get colorViolet;
+
+  /// No description provided for @colorCyan.
+  ///
+  /// In en, this message translates to:
+  /// **'Cyan'**
+  String get colorCyan;
+
+  /// No description provided for @colorEmerald.
+  ///
+  /// In en, this message translates to:
+  /// **'Emerald'**
+  String get colorEmerald;
+
   /// No description provided for @tplCategorySimple.
   ///
   /// In en, this message translates to:
@@ -2223,6 +2253,330 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection. Check your internet and try again.'**
   String get signInNetworkError;
+
+  /// No description provided for @tabToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get tabToday;
+
+  /// No description provided for @dailyBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily brief'**
+  String get dailyBrief;
+
+  /// No description provided for @todosHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'To-dos'**
+  String get todosHeading;
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
+
+  /// No description provided for @ringDone.
+  ///
+  /// In en, this message translates to:
+  /// **'done'**
+  String get ringDone;
+
+  /// No description provided for @briefStartWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with “{task}”.'**
+  String briefStartWith(String task);
+
+  /// No description provided for @inMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} min'**
+  String inMinutes(int count);
+
+  /// No description provided for @inHours.
+  ///
+  /// In en, this message translates to:
+  /// **'in {count} h'**
+  String inHours(int count);
+
+  /// No description provided for @greetingWithName.
+  ///
+  /// In en, this message translates to:
+  /// **'{greeting}, {name}'**
+  String greetingWithName(String greeting, String name);
+
+  /// No description provided for @profile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profile;
+
+  /// No description provided for @tasksProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} to-dos done'**
+  String tasksProgress(int done, int total);
+
+  /// No description provided for @tabTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tabTasks;
+
+  /// No description provided for @tabPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get tabPlan;
+
+  /// No description provided for @quickTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Task'**
+  String get quickTask;
+
+  /// No description provided for @quickVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get quickVoice;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @filterUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get filterUpcoming;
+
+  /// No description provided for @filterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get filterDone;
+
+  /// No description provided for @groupOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get groupOverdue;
+
+  /// No description provided for @groupTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get groupTomorrow;
+
+  /// No description provided for @groupLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get groupLater;
+
+  /// No description provided for @groupNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get groupNoDate;
+
+  /// No description provided for @tasksEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do'**
+  String get tasksEmptyTitle;
+
+  /// No description provided for @tasksEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist items show up here. Tap + to start a checklist.'**
+  String get tasksEmptyMessage;
+
+  /// No description provided for @voiceNoteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceNoteTitle;
+
+  /// No description provided for @planDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get planDay;
+
+  /// No description provided for @planWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get planWeek;
+
+  /// No description provided for @planMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get planMonth;
+
+  /// No description provided for @unscheduledCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 task not scheduled} other{{count} tasks not scheduled}}'**
+  String unscheduledCount(int count);
+
+  /// No description provided for @unscheduledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Give their list a reminder to place them here'**
+  String get unscheduledHint;
+
+  /// No description provided for @viewTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewTasks;
+
+  /// No description provided for @newPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'New plan'**
+  String get newPlan;
+
+  /// No description provided for @planDayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing planned. Tap the timeline to add something.'**
+  String get planDayEmpty;
+
+  /// No description provided for @focusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusTitle;
+
+  /// No description provided for @focusModeFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusModeFocus;
+
+  /// No description provided for @focusModeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get focusModeShort;
+
+  /// No description provided for @focusModeLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Long'**
+  String get focusModeLong;
+
+  /// No description provided for @focusSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Session {current} of {total}'**
+  String focusSession(int current, int total);
+
+  /// No description provided for @focusNoTask.
+  ///
+  /// In en, this message translates to:
+  /// **'No task'**
+  String get focusNoTask;
+
+  /// No description provided for @focusPickTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a task'**
+  String get focusPickTask;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get focusStart;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusRestart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get focusRestart;
+
+  /// No description provided for @focusSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to next'**
+  String get focusSkip;
+
+  /// No description provided for @focusSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer settings'**
+  String get focusSettings;
+
+  /// No description provided for @focusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String focusMinutes(int count);
+
+  /// No description provided for @focusAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert when done'**
+  String get focusAlert;
+
+  /// No description provided for @focusAlertHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A notification when time is up'**
+  String get focusAlertHint;
+
+  /// No description provided for @focusAutoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-start next'**
+  String get focusAutoStart;
+
+  /// No description provided for @focusAutoStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks and sessions follow on'**
+  String get focusAutoStartHint;
+
+  /// No description provided for @focusDoneFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Nice work. Time for a break.'**
+  String get focusDoneFocus;
+
+  /// No description provided for @focusDoneBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break\'s over. Back to it.'**
+  String get focusDoneBreak;
+
+  /// No description provided for @focusLengths.
+  ///
+  /// In en, this message translates to:
+  /// **'Session lengths'**
+  String get focusLengths;
+
+  /// No description provided for @focusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus timer'**
+  String get focusOpen;
 }
 
 class _AppLocalizationsDelegate

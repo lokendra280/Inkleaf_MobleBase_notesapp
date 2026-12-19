@@ -43,10 +43,18 @@ class CalendarIndex {
   List<AgendaEntry> on(DateTime day) => _byDay[_day(day)] ?? const [];
 }
 
+/// How the Plan tab lays out time.
+enum PlanView { day, week, month }
+
 class CalendarState extends Equatable {
-  CalendarState({DateTime? selected, DateTime? focused})
+  CalendarState({DateTime? selected, DateTime? focused, this.view = PlanView.day})
       : selected = _day(selected ?? DateTime.now()),
         focused = focused ?? selected ?? DateTime.now();
+
+  final PlanView view;
+
+  /// Monday of the week [selected] falls in.
+  DateTime get weekStart => DateTime(selected.year, selected.month, selected.day - (selected.weekday - DateTime.monday));
 
   final DateTime selected;
 
@@ -54,16 +62,23 @@ class CalendarState extends Equatable {
   final DateTime focused;
 
   @override
-  List<Object?> get props => [selected, focused];
+  List<Object?> get props => [selected, focused, view];
 }
 
 class CalendarCubit extends Cubit<CalendarState> {
   CalendarCubit() : super(CalendarState());
 
   void selectDay(DateTime day, {DateTime? focused}) =>
-      emit(CalendarState(selected: day, focused: focused ?? day));
+      emit(CalendarState(selected: day, focused: focused ?? day, view: state.view));
 
-  void showMonth(DateTime focused) => emit(CalendarState(selected: state.selected, focused: focused));
+  void showMonth(DateTime focused) =>
+      emit(CalendarState(selected: state.selected, focused: focused, view: state.view));
+
+  void setView(PlanView view) => emit(CalendarState(selected: state.selected, focused: state.selected, view: view));
+
+  /// Moves the selection a week back or forward.
+  void shiftWeek(int weeks) =>
+      selectDay(DateTime(state.selected.year, state.selected.month, state.selected.day + 7 * weeks));
 
   void jumpToToday() => selectDay(DateTime.now());
 }

@@ -24,7 +24,7 @@ class AccentOption {
   /// Primary on paper (light) — buttons, active chips, checkmarks.
   final Color light;
 
-  /// Primary on ink (dark) — a lifted tone that reads on #111315.
+  /// Primary on ink (dark) — a lifted tone that reads on #0B0D1A.
   final Color dark;
   final Color onDark;
 
@@ -48,90 +48,107 @@ class NoteColor {
   final Color dark;
 }
 
-/// Inkleaf's colour system: warm paper backgrounds, an ink-dark
-/// navigation pill, and soft botanical note colours.
+/// Inkleaf's colour system: cool neutral backgrounds, a blue → indigo →
+/// violet brand gradient, cyan for "done", and soft pastel note tints.
 abstract final class AppPalette {
-  static const paper = Color(0xFFF7F3EC);
-  static const paperDark = Color(0xFF111315);
-  static const inkPill = Color(0xFF1C1F23);
+  static const paper = Color(0xFFF7F8FC);
+  static const paperDark = Color(0xFF0B0D1A);
+
+  /// Deep ink used for snack bars and tooltips in light mode.
+  static const inkPill = Color(0xFF0F1222);
+
+  // Brand colours, taken from the app icon.
+  static const brandBlue = Color(0xFF2E6BFF);
+  static const brandIndigo = Color(0xFF4A4CF2);
+  static const brandViolet = Color(0xFF7A3BE6);
+  static const cyan = Color(0xFF2FC6F2);
+  static const cyanLight = Color(0xFF8CF5FF);
+
+  /// The brand gradient: primary hero cards, the capture button, the logo.
+  static const brandGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [brandBlue, brandIndigo, brandViolet],
+    stops: [0, 0.52, 1],
+  );
 
   /// Reminder / due-date signal colour — independent of the accent.
-  static const reminder = Color(0xFFE36414);
-  static const reminderDark = Color(0xFFF0965A);
+  static const reminder = Color(0xFFC2550F);
+  static const reminderDark = Color(0xFFFFB27A);
 
   static const accents = <AccentOption>[
     AccentOption(
-      name: 'Lagoon',
-      swatch: Color(0xFF0F4C5C),
-      light: Color(0xFF0F4C5C),
-      dark: Color(0xFF7FC3D3),
-      onDark: Color(0xFF0B2A31),
-      softLight: Color(0xFFC6E1E7),
-      softDark: Color(0xFF1F4650),
-      onSoftLight: Color(0xFF0F4C5C),
-      onSoftDark: Color(0xFFBFE3EC),
-      navActiveLight: Color(0xFFB9DCE4),
+      name: 'Indigo',
+      swatch: Color(0xFF4A4CF2),
+      light: Color(0xFF4A4CF2),
+      dark: Color(0xFF8C9BFF),
+      onDark: Color(0xFF0E1150),
+      softLight: Color(0xFFEEF0FF),
+      softDark: Color(0xFF262B57),
+      onSoftLight: Color(0xFF3A37D6),
+      onSoftDark: Color(0xFFDCE0FF),
+      navActiveLight: Color(0xFFEEF0FF),
     ),
     AccentOption(
-      name: 'Ember',
-      swatch: Color(0xFFE36414),
-      light: Color(0xFFB4500F),
-      dark: Color(0xFFF0965A),
-      onDark: Color(0xFF3A1A05),
-      softLight: Color(0xFFFBDCC6),
-      softDark: Color(0xFF4A2A18),
-      onSoftLight: Color(0xFF8A3A08),
-      onSoftDark: Color(0xFFFFD3B5),
-      navActiveLight: Color(0xFFF6C9AA),
+      name: 'Blue',
+      swatch: Color(0xFF2E6BFF),
+      light: Color(0xFF1F5BEB),
+      dark: Color(0xFF8DB0FF),
+      onDark: Color(0xFF0A1B45),
+      softLight: Color(0xFFE1EEFF),
+      softDark: Color(0xFF1D2F5A),
+      onSoftLight: Color(0xFF1F4FC2),
+      onSoftDark: Color(0xFFD6E4FF),
+      navActiveLight: Color(0xFFE1EEFF),
     ),
     AccentOption(
-      name: 'Plum',
-      swatch: Color(0xFF6A4C93),
-      light: Color(0xFF6A4C93),
-      dark: Color(0xFFC3AEE6),
-      onDark: Color(0xFF2A1A40),
-      softLight: Color(0xFFE3D9F2),
-      softDark: Color(0xFF3A2D52),
-      onSoftLight: Color(0xFF4E3470),
-      onSoftDark: Color(0xFFE3D6F7),
-      navActiveLight: Color(0xFFD8CAEE),
+      name: 'Violet',
+      swatch: Color(0xFF7A3BE6),
+      light: Color(0xFF7A3BE6),
+      dark: Color(0xFFC2A3FF),
+      onDark: Color(0xFF24104D),
+      softLight: Color(0xFFECE8FF),
+      softDark: Color(0xFF33265A),
+      onSoftLight: Color(0xFF5B2BB5),
+      onSoftDark: Color(0xFFE6DBFF),
+      navActiveLight: Color(0xFFECE8FF),
     ),
     AccentOption(
-      name: 'Fern',
-      swatch: Color(0xFF2D6A4F),
-      light: Color(0xFF2D6A4F),
-      dark: Color(0xFF8FD0AE),
-      onDark: Color(0xFF0E2C1F),
-      softLight: Color(0xFFCBE6D7),
-      softDark: Color(0xFF1F4434),
-      onSoftLight: Color(0xFF1F4D38),
-      onSoftDark: Color(0xFFC3EBD5),
-      navActiveLight: Color(0xFFBFE0CD),
+      name: 'Cyan',
+      swatch: Color(0xFF2FC6F2),
+      light: Color(0xFF0A7899),
+      dark: Color(0xFF6FDDF8),
+      onDark: Color(0xFF032B37),
+      softLight: Color(0xFFDDF6FD),
+      softDark: Color(0xFF143F4C),
+      onSoftLight: Color(0xFF075E79),
+      onSoftDark: Color(0xFFC9F3FD),
+      navActiveLight: Color(0xFFDDF6FD),
     ),
     AccentOption(
-      name: 'Harbor',
-      swatch: Color(0xFF3D5A80),
-      light: Color(0xFF3D5A80),
-      dark: Color(0xFFA9C2E4),
-      onDark: Color(0xFF15253A),
-      softLight: Color(0xFFD3DEEC),
-      softDark: Color(0xFF26374F),
-      onSoftLight: Color(0xFF2C4463),
-      onSoftDark: Color(0xFFD2E1F5),
-      navActiveLight: Color(0xFFC6D5E9),
+      name: 'Emerald',
+      swatch: Color(0xFF12A37F),
+      light: Color(0xFF0B7258),
+      dark: Color(0xFF6ED9B9),
+      onDark: Color(0xFF04291F),
+      softLight: Color(0xFFDAF6EF),
+      softDark: Color(0xFF163F35),
+      onSoftLight: Color(0xFF0B5E49),
+      onSoftDark: Color(0xFFCFF5EA),
+      navActiveLight: Color(0xFFDAF6EF),
     ),
   ];
 
   static const noteColors = <NoteColor>[
-    NoteColor('Paper', Color(0xFFFFFFFF), Color(0xFF1E2124)),
-    NoteColor('Sage', Color(0xFFDDE5D3), Color(0xFF2C3A2A)),
-    NoteColor('Peach', Color(0xFFFFD8BE), Color(0xFF4A3426)),
-    NoteColor('Lavender', Color(0xFFE2D9F3), Color(0xFF352E47)),
-    NoteColor('Sky', Color(0xFFD3E4F1), Color(0xFF243747)),
-    NoteColor('Butter', Color(0xFFFFF1B8), Color(0xFF4A4220)),
-    NoteColor('Rose', Color(0xFFF8D5DC), Color(0xFF4A2C33)),
-    NoteColor('Mint', Color(0xFFCDEFE3), Color(0xFF1F3F35)),
-    NoteColor('Sand', Color(0xFFEADFCB), Color(0xFF3D362B)),
+    NoteColor('Paper', Color(0xFFFFFFFF), Color(0xFF1C2138)),
+    NoteColor('Sage', Color(0xFFE5F3DF), Color(0xFF203527)),
+    NoteColor('Peach', Color(0xFFFFE9DB), Color(0xFF3B2A25)),
+    NoteColor('Lavender', Color(0xFFECE8FF), Color(0xFF2C2752)),
+    NoteColor('Sky', Color(0xFFE1EEFF), Color(0xFF1D2E52)),
+    NoteColor('Butter', Color(0xFFFFF4C7), Color(0xFF393322)),
+    NoteColor('Rose', Color(0xFFFFE4EC), Color(0xFF3D2336)),
+    NoteColor('Mint', Color(0xFFDAF6EF), Color(0xFF173A37)),
+    NoteColor('Sand', Color(0xFFF1EDE6), Color(0xFF2D2B36)),
   ];
 
   static AccentOption accentOption(int index) => accents[index.clamp(0, accents.length - 1)];
@@ -143,30 +160,30 @@ abstract final class AppPalette {
     return brightness == Brightness.dark ? c.dark : c.light;
   }
 
-  /// Folder swatches reuse the note colours' saturated cousins.
+  /// Folder swatches: saturated cousins of the note tints.
   static const folderColors = <Color>[
-    Color(0xFF0F4C5C),
-    Color(0xFF7A9E7E),
-    Color(0xFFE38B5B),
-    Color(0xFF8E7CC3),
-    Color(0xFF5B8DB8),
-    Color(0xFFD9B44A),
-    Color(0xFFD27A8C),
-    Color(0xFF4FA88B),
-    Color(0xFFA68A64),
-    Color(0xFF3D5A80),
+    Color(0xFF4A4CF2),
+    Color(0xFF12A37F),
+    Color(0xFFE8803C),
+    Color(0xFF7A3BE6),
+    Color(0xFF2E6BFF),
+    Color(0xFFD9A20B),
+    Color(0xFFE2557A),
+    Color(0xFF1FB5C9),
+    Color(0xFF8C7A66),
+    Color(0xFF3A37D6),
   ];
 
   static Color folderColor(int index) => folderColors[index.clamp(0, folderColors.length - 1)];
 
   /// Ink colours for sketches and coloured text.
   static const inks = <Color>[
-    Color(0xFF1B1B1F),
-    Color(0xFF0F4C5C),
-    Color(0xFFE36414),
-    Color(0xFF6A4C93),
-    Color(0xFF2D6A4F),
-    Color(0xFFD1495B),
-    Color(0xFFEDAE49),
+    Color(0xFF0F1222),
+    Color(0xFF4A4CF2),
+    Color(0xFF2FC6F2),
+    Color(0xFF7A3BE6),
+    Color(0xFF12A37F),
+    Color(0xFFE5484D),
+    Color(0xFFE8A10C),
   ];
 }

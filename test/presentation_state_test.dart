@@ -11,7 +11,9 @@ import 'package:inkleaf/features/auth/domain/repositories/auth_repository.dart';
 import 'package:inkleaf/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:inkleaf/features/folders/domain/entities/folder.dart';
 import 'package:inkleaf/features/home/presentation/home_sections.dart';
+import 'package:inkleaf/features/notes/domain/entities/checklist_item.dart';
 import 'package:inkleaf/features/notes/domain/entities/note.dart';
+import 'package:inkleaf/features/tasks/presentation/task_groups.dart';
 import 'package:inkleaf/features/notes/domain/entities/note_sort.dart';
 import 'package:inkleaf/features/notes/presentation/cubit/background_picker_cubit.dart';
 import 'package:inkleaf/features/notes/presentation/cubit/sketch_cubit.dart';
@@ -257,6 +259,63 @@ void main() {
       expect(s.dueToday, 1);
       expect(s.summary(lookupAppLocalizations(const Locale('en'))), '4 notes · 1 due today');
       expect(s.lockedFolderIds, {'secret'});
+    });
+
+    test('to-dos and up next skip locked notes and locked folders', () {
+      Note list(String id, List<(String, bool)> items, {String? folder, bool locked = false, int day = 1}) => Note(
+            id: id,
+            type: NoteType.checklist,
+            folderId: folder,
+            isLocked: locked,
+            checklist: [for (final (t, d) in items) ChecklistItem(id: '$id-$t', text: t, done: d)],
+            createdAt: DateTime(2026, 12, day),
+            updatedAt: DateTime(2026, 12, day),
+          );
+      final s = HomeSections.from(
+        notes: [
+          list('old', [('a', true), ('b', false)]),
+          list('new', [('c', false), ('', false)], day: 5),
+          list('hidden', [('x', false)], folder: 'secret', day: 9),
+          list('locked', [('y', false)], locked: true, day: 9),
+          ...notes,
+        ],
+        folders: folders,
+        folderFilter: null,
+        sort: NoteSort.title,
+        now: now,
+      );
+      // Open items first, newest note first; blank items don't count.
+      expect(s.tasks.map((t) => t.$2.text), ['c', 'b', 'a']);
+      expect((s.tasksDone, s.tasksTotal), (1, 3));
+      expect(s.upNext?.id, 'due');
+    });
+
+    test('task groups bucket items by their note\'s reminder', () {
+      Note list(String id, List<(String, bool)> items, {DateTime? reminder, String? folder}) => Note(
+            id: id,
+            type: NoteType.checklist,
+            folderId: folder,
+            reminderAt: reminder,
+            checklist: [for (final (t, d) in items) ChecklistItem(id: '$id-$t', text: t, done: d)],
+            createdAt: now,
+            updatedAt: now,
+          );
+      final all = [
+        list('late', [('invoice', false)], reminder: DateTime(2026, 12, 8, 9)),
+        list('today', [('roadmap', false), ('reply', true)], reminder: DateTime(2026, 12, 9, 14)),
+        list('tmrw', [('blog', false)], reminder: DateTime(2026, 12, 10, 9)),
+        list('later', [('trip', false)], reminder: DateTime(2026, 12, 20)),
+        list('none', [('milk', false), ('eggs', false)]),
+        list('secret', [('diary', false)], folder: 'secret'),
+      ];
+      List<String> run(TaskFilter f) => [
+            for (final (b, items) in TaskGroups.from(notes: all, folders: folders, filter: f, now: now).groups)
+              '${b.name}: ${items.map((e) => e.item.text).join(', ')}',
+          ];
+      expect(run(TaskFilter.all), ['overdue: invoice', 'today: roadmap', 'tomorrow: blog', 'later: trip', 'noDate: milk, eggs']);
+      expect(run(TaskFilter.today), ['overdue: invoice', 'today: roadmap']);
+      expect(run(TaskFilter.upcoming), ['tomorrow: blog', 'later: trip']);
+      expect(run(TaskFilter.done), ['done: reply']);
     });
 
     test('filters by folder and ignores a filter for a deleted folder', () {

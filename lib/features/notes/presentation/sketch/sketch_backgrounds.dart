@@ -214,7 +214,7 @@ void _text(
     text: TextSpan(
       text: s,
       style: SketchBackgrounds.useAppFont
-          ? GoogleFonts.dmSans(fontSize: size, color: color, fontWeight: weight)
+          ? GoogleFonts.plusJakartaSans(fontSize: size, color: color, fontWeight: weight)
           : TextStyle(fontSize: size, color: color, fontWeight: weight),
     ),
     textDirection: TextDirection.ltr,

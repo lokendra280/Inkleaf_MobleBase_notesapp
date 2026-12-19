@@ -959,6 +959,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get colorGold => 'Gold';
 
   @override
+  String get colorIndigo => 'Indigo';
+
+  @override
+  String get colorBlue => 'Blau';
+
+  @override
+  String get colorViolet => 'Violett';
+
+  @override
+  String get colorCyan => 'Cyan';
+
+  @override
+  String get colorEmerald => 'Smaragd';
+
+  @override
   String get tplCategorySimple => 'Einfach';
 
   @override
@@ -1191,4 +1206,191 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get signInNetworkError =>
       'Keine Verbindung. Prüfe dein Internet und versuche es erneut.';
+
+  @override
+  String get tabToday => 'Heute';
+
+  @override
+  String get dailyBrief => 'Tagesüberblick';
+
+  @override
+  String get todosHeading => 'Aufgaben';
+
+  @override
+  String get upNext => 'Als Nächstes';
+
+  @override
+  String get ringDone => 'erledigt';
+
+  @override
+  String briefStartWith(String task) {
+    return 'Fang mit „$task“ an.';
+  }
+
+  @override
+  String inMinutes(int count) {
+    return 'in $count Min.';
+  }
+
+  @override
+  String inHours(int count) {
+    return 'in $count Std.';
+  }
+
+  @override
+  String greetingWithName(String greeting, String name) {
+    return '$greeting, $name';
+  }
+
+  @override
+  String get profile => 'Profil';
+
+  @override
+  String tasksProgress(int done, int total) {
+    return '$done von $total Aufgaben erledigt';
+  }
+
+  @override
+  String get tabTasks => 'Aufgaben';
+
+  @override
+  String get tabPlan => 'Plan';
+
+  @override
+  String get quickTask => 'Aufgabe';
+
+  @override
+  String get quickVoice => 'Sprache';
+
+  @override
+  String get seeAll => 'Alle';
+
+  @override
+  String get filterUpcoming => 'Demnächst';
+
+  @override
+  String get filterDone => 'Erledigt';
+
+  @override
+  String get groupOverdue => 'Überfällig';
+
+  @override
+  String get groupTomorrow => 'Morgen';
+
+  @override
+  String get groupLater => 'Später';
+
+  @override
+  String get groupNoDate => 'Ohne Datum';
+
+  @override
+  String get tasksEmptyTitle => 'Nichts zu tun';
+
+  @override
+  String get tasksEmptyMessage =>
+      'Hier erscheinen die Punkte deiner Checklisten. Tippe auf +, um eine anzulegen.';
+
+  @override
+  String get voiceNoteTitle => 'Sprachnotiz';
+
+  @override
+  String get planDay => 'Tag';
+
+  @override
+  String get planWeek => 'Woche';
+
+  @override
+  String get planMonth => 'Monat';
+
+  @override
+  String unscheduledCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Aufgaben nicht eingeplant',
+      one: '1 Aufgabe nicht eingeplant',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get unscheduledHint =>
+      'Gib ihrer Liste eine Erinnerung, um sie hier zu sehen';
+
+  @override
+  String get viewTasks => 'Ansehen';
+
+  @override
+  String get newPlan => 'Neuer Plan';
+
+  @override
+  String get planDayEmpty =>
+      'Nichts geplant. Tippe auf die Zeitleiste, um etwas hinzuzufügen.';
+
+  @override
+  String get focusTitle => 'Fokus';
+
+  @override
+  String get focusModeFocus => 'Fokus';
+
+  @override
+  String get focusModeShort => 'Kurz';
+
+  @override
+  String get focusModeLong => 'Lang';
+
+  @override
+  String focusSession(int current, int total) {
+    return 'Runde $current von $total';
+  }
+
+  @override
+  String get focusNoTask => 'Keine Aufgabe';
+
+  @override
+  String get focusPickTask => 'Aufgabe wählen';
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusRestart => 'Neu starten';
+
+  @override
+  String get focusSkip => 'Weiter zum Nächsten';
+
+  @override
+  String get focusSettings => 'Timer-Einstellungen';
+
+  @override
+  String focusMinutes(int count) {
+    return '$count Min.';
+  }
+
+  @override
+  String get focusAlert => 'Am Ende erinnern';
+
+  @override
+  String get focusAlertHint => 'Eine Mitteilung, wenn die Zeit um ist';
+
+  @override
+  String get focusAutoStart => 'Automatisch weiter';
+
+  @override
+  String get focusAutoStartHint => 'Pausen und Runden folgen aufeinander';
+
+  @override
+  String get focusDoneFocus => 'Gut gemacht. Zeit für eine Pause.';
+
+  @override
+  String get focusDoneBreak => 'Pause vorbei. Weiter geht’s.';
+
+  @override
+  String get focusLengths => 'Rundenlängen';
+
+  @override
+  String get focusOpen => 'Fokus-Timer';
 }
